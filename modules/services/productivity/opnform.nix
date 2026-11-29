@@ -128,6 +128,11 @@ in
       }
     '';
 
+    # technitium holds 0.0.0.0:53, so aardvark-dns can't bind the network's gateway on 53 when it
+    # loses the race at boot. netavark forwards the containers' dns queries to this port instead
+    virtualisation.containers.containersConf.settings.network.dns_bind_port = 1153;
+    networking.firewall.trustedInterfaces = singleton "podman1";
+
     systemd.tmpfiles.rules = [
       "d /var/lib/opnform 0755 root root -"
       "d /var/lib/opnform/storage 0777 root root -"
@@ -145,7 +150,7 @@ in
           RemainAfterExit = true;
         };
         script = ''
-          ${podman} network exists ${network} || ${podman} network create ${network}
+          ${podman} network exists ${network} || ${podman} network create --interface-name podman1 ${network}
         '';
       };
 
