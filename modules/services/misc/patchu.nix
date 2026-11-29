@@ -31,6 +31,8 @@ let
     };
     # private, so no prefix
     cosine.root = "/srv/files/media/.cosine";
+    comics.root = "/srv/files/media/comics";
+    motion.root = "/srv/files/media/motion";
   };
 
   prefixes = filter (p: p != null) (map (c: c.prefix or null) (attrValues collections));
