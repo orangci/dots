@@ -1145,11 +1145,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1795983094,
-        "narHash": "sha256-dxfMW0CGTedM55QimDzUe82iaVFsny0Bl0/vpvnZ2Qs=",
+        "lastModified": 1795983929,
+        "narHash": "sha256-pStc/yUBFj8Pa9X0sDTgR8NP/ZuLh0fKkVMKX+WJ3Vc=",
         "ref": "master",
-        "rev": "7575a2c9392d026c82317ac07a57594a94744bc4",
-        "revCount": 129,
+        "rev": "7663963ecef86b5ae52bbb24735ed6ff13ba25f8",
+        "revCount": 130,
         "type": "git",
         "url": "https://git.orangc.net/c/patchu"
       },
