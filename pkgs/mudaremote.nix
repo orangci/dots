@@ -64,8 +64,8 @@ pkgs.stdenv.mkDerivation {
   src = pkgs.fetchFromGitHub {
     owner = "misutesu-desu";
     repo = "MudaRemote";
-    rev = "c410d5e188648784f44788cd6fd3a9c9896d3afa";
-    hash = "sha256-nLSPuc2DxOBeqZwYffN3hNdY9PtSkm6qToWYFaw+L6A=";
+    rev = "9a3636d5cd8526e415181f53e3a6db3364c114b3";
+    hash = "sha256-a/EKuMwhszNTAR0C3rzS4NnYRJOTjPiTLkqJaqMgh1k=";
   };
 
   installPhase = ''
