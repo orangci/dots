@@ -29,6 +29,8 @@ let
       root = "/srv/files/media/art";
       prefix = "a";
     };
+    # private, so no prefix
+    cosine.root = "/srv/files/media/.cosine";
   };
 
   prefixes = filter (p: p != null) (map (c: c.prefix or null) (attrValues collections));
