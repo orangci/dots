@@ -191,8 +191,8 @@
     "Mud": {
         "prefix": "mudaremote!",
         "mudae_prefix": "$",
-        "channel_id": 1478425183378210917,
-        "command_channel_id": 1490889652524023829,
+        "channel_id": 1575990594914885914,
+        "command_channel_id": 1575990594914885914,
         "forcedivorce_channel_id": "",
         "roll_command": "wa",
         "main_account_id": "961063229168164864",
@@ -219,6 +219,9 @@
         "max_dk_power": 100,
         "auto_dk_min_power": 0,
         "auto_divorce_max_kakera": 50,
+        "rt_min_kakera": 0,
+        "snipe_chat_delay_min": 2.0,
+        "snipe_chat_delay_max": 5.0,
         "max_claim_rank": 0,
         "max_like_rank": 0,
         "hybrid_panic_instant_claim_min_kakera": 300,
@@ -291,6 +294,7 @@
         "oc_collect_after_red": true,
         "auto_oq_enabled": true,
         "auto_ot_enabled": true,
+        "sphere_games_daily_only": false,
         "enable_hybrid_panic_claim": false,
         "immediate_kakera_click": false,
         "collect_purple_kakera": true,
@@ -1481,7 +1485,7 @@
     "drugs snipe elaina": {
         "prefix": "mudaremote!",
         "mudae_prefix": "$",
-        "channel_id": 1557165760890277988,
+        "channel_id": "1557165760890277988",
         "command_channel_id": "",
         "forcedivorce_channel_id": "",
         "roll_command": "wa",
@@ -1703,7 +1707,8 @@
         "kakera_power_thresholds": {},
         "scheduled_roll_times": [],
         "claim_rounds_thresholds": [],
-        "token": ""
+        "token": "",
+        "additional_tokens": ""
     },
     "drugs": {
         "prefix": "mudaremote!",
