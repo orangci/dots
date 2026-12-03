@@ -19,6 +19,7 @@ in
       databases = singleton "umami";
     };
     modules.security.sops.secrets.umami-app-secret.path = "/var/secrets/umami-app-secret";
+    sops.templates.umami-db-env.content = "DATABASE_URL=postgresql://umami:${config.sops.placeholder.postgresql-umami-password}@localhost/umami?host=/run/postgresql";
     systemd.services.postgresql.before = [ "podman-umami.service" ];
     systemd.services.postgresql.requiredBy = [ "podman-umami.service" ];
 
@@ -28,12 +29,16 @@ in
     };
 
     virtualisation.oci-containers.containers.umami = {
-      image = "ghcr.io/umami-software/umami:postgresql-latest";
+      # postgresql-latest stopped being updated, and its stale next.js is how this got broken into
+      image = "ghcr.io/umami-software/umami:latest";
+      extraOptions = singleton "--userns=auto";
       ports = [ "127.0.0.1:${toString cfg.port}:3000" ];
-      environmentFiles = [ config.modules.security.sops.secrets.umami-app-secret.path ];
+      environmentFiles = [
+        config.modules.security.sops.secrets.umami-app-secret.path
+        config.sops.templates.umami-db-env.path
+      ];
       volumes = [ "/run/postgresql:/run/postgresql:ro" ];
       environment = {
-        DATABASE_URL = "postgresql://umami@localhost/umami?host=/run/postgresql";
         TRACKER_SCRIPT_NAME = "data.js";
         COLLECT_API_ENDPOINT = "/api/postData";
         DATABASE_TYPE = "postgresql";
