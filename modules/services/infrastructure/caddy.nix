@@ -66,7 +66,9 @@ in
         hash = "sha256-Wi8ZqTvfF7wHlQIAtbf8idQablS5TDEvtpjOc+s8LMw=";
       };
       environmentFile = config.modules.security.sops.secrets.caddy-env.path;
+      # on 127.0.0.1:2019 any local process could rewrite caddy, e.g. to serve its own env file
       globalConfig = ''
+        admin unix//run/caddy/admin.sock|0600
         acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
         tailscale {
         	auth_key {env.TS_AUTHKEY}
@@ -75,5 +77,6 @@ in
       '';
       virtualHosts = mkMerge ((map mkVhostEntries domains) ++ lib.singleton cfg.virtualHosts);
     };
+    systemd.services.caddy.serviceConfig.RuntimeDirectory = "caddy";
   };
 }
