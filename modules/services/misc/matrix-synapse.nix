@@ -40,6 +40,8 @@ in
     };
     services.matrix-synapse = {
       enable = true;
+      # info logs every request and federation transaction
+      log.root.level = "WARNING";
       settings = {
         server_name = cfg.serverName;
         public_baseurl = "https://${cfg.subdomain}.${flakeSettings.domains.primary}/";
