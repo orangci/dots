@@ -54,21 +54,17 @@ in
       immich-api-key.path = "/var/secrets/immich-api-key";
       speedtest-api-key.path = "/var/secrets/speedtest-api-key";
     };
-    systemd.tmpfiles.rules = [
-      "d /run/glance - - - -"
-      "d /run/glance/assets - - - -"
-      "L+ /run/glance/assets/font.css - - - - ${pkgs.writeText "font.css" ''
-        @import url(https://fonts.bunny.net/css?family=lexend:400);
-        body { font-family: "Lexend", "JetBrains Mono", sans-serif, monospace; }
-      ''}"
-    ];
     services.glance = {
       enable = true;
       settings = {
         # https://github.com/glanceapp/glance/blob/main/docs/configuration.md
         server.port = cfg.port;
         server.proxied = true;
-        server.assets-path = "/run/glance/assets";
+        # in the store, since the service's RuntimeDirectory wipes /run/glance on every stop
+        server.assets-path = "${pkgs.writeTextDir "font.css" ''
+          @import url(https://fonts.bunny.net/css?family=lexend:400);
+          body { font-family: "Lexend", "JetBrains Mono", sans-serif, monospace; }
+        ''}";
         branding = {
           app-background-color = "#191724";
           hide-footer = true;
