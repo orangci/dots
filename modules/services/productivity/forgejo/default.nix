@@ -10,6 +10,8 @@
 let
   inherit (lib) mkIf my;
   cfg = config.modules.services.productivity.forgejo;
+  # the runner's actions cache
+  cachePort = cfg.port + 35;
 in
 {
   options.modules.services.productivity.forgejo =
@@ -83,6 +85,9 @@ in
       "/var/secrets/forgejo-runner-registration-token";
 
     virtualisation.docker.enable = true;
+    networking.firewall.interfaces = lib.genAttrs [ "docker0" "br-+" ] (_: {
+      allowedTCPPorts = lib.singleton cachePort;
+    });
     services.forgejo-runner = {
       package = pkgs.forgejo-runner;
       instances.forgejo = {
@@ -94,10 +99,11 @@ in
             url = "https://${cfg.subdomain}.${flakeSettings.domains.primary}";
             inherit (cfg.runner) uuid;
           };
-          container = {
-            network = "host";
-            docker_host = "unix:///run/docker.sock";
-          };
+          # each job gets its own docker network. on the host's network, a job (or any action or
+          # dependency it pulls in) could reach everything listening on 127.0.0.1
+          container.docker_host = "unix:///run/docker.sock";
+          # a fixed port, so the firewall can let the job networks reach the cache and nothing else
+          cache.port = cachePort;
           runner = {
             capacity = 5;
             labels = [
