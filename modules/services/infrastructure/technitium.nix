@@ -15,5 +15,9 @@ in
       enable = true;
       openFirewall = true;
     };
+    modules.core.networking.lanOnlyPorts = {
+      tcp = config.services.technitium-dns-server.firewallTCPPorts;
+      udp = config.services.technitium-dns-server.firewallUDPPorts;
+    };
   };
 }

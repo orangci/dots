@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   sysadmin,
   ...
@@ -22,6 +23,7 @@
 
   security.polkit.enable = true;
 
+  modules.core.networking.lanOnlyPorts.tcp = config.services.openssh.ports;
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = false;

@@ -13,6 +13,14 @@ in
 {
   options.modules.programs.syncthing.enable = mkEnableOption "Syncthing folder syncing";
   config = lib.mkIf cfg.enable {
+    # peers elsewhere still connect through syncthing's relays
+    modules.core.networking.lanOnlyPorts = {
+      tcp = [ 22000 ];
+      udp = [
+        22000
+        21027
+      ];
+    };
     services.syncthing = {
       enable = true;
       openDefaultPorts = true; # only works for single-user machines btw

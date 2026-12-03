@@ -8,13 +8,41 @@
   ...
 }:
 let
-  inherit (lib) mkDefault mkEnableOption;
+  inherit (lib)
+    mkDefault
+    mkEnableOption
+    mkOption
+    types
+    concatMapStrings
+    ;
   cfg = config.modules.core.networking;
+  lanSources = {
+    iptables = "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10";
+    ip6tables = "::1/128,fe80::/10,fc00::/7";
+  };
+  # inserted ahead of nixos' own accept rules, so it applies whatever opened the port
+  refuseOutsiders =
+    proto: port:
+    concatMapStrings (cmd: ''
+      ${cmd} -I nixos-fw -p ${proto} --dport ${toString port} ! -s ${lanSources.${cmd}} -j nixos-fw-refuse
+    '') (lib.attrNames lanSources);
+  portsOption =
+    proto:
+    mkOption {
+      type = types.listOf types.port;
+      default = [ ];
+      example = [ 22 ];
+      description = "${proto} ports that only private addresses (LAN, tailnet, containers, loopback) may reach, even when a module opens them to everyone. Matters for IPv6, where the host has a public address.";
+    };
 in
 {
   imports = [ inputs.stevenBlackHosts.nixosModule ];
   options.modules.core.networking = {
     enable = mkEnableOption "networking";
+    lanOnlyPorts = {
+      tcp = portsOption "TCP";
+      udp = portsOption "UDP";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -32,6 +60,9 @@ in
       firewall = {
         enable = true;
         trustedInterfaces = lib.singleton "podman0";
+        extraCommands =
+          concatMapStrings (refuseOutsiders "tcp") cfg.lanOnlyPorts.tcp
+          + concatMapStrings (refuseOutsiders "udp") cfg.lanOnlyPorts.udp;
       };
     };
 
