@@ -39,8 +39,6 @@ let
 
   apiContainer = {
     image = "docker.io/jhumanj/opnform-api:latest";
-    # pick up security fixes in :latest on restart instead of reusing a stale cached image
-    pull = "newer";
     networks = singleton network;
     environmentFiles = [
       config.modules.security.sops.secrets.opnform-env.path
@@ -208,6 +206,7 @@ in
         networks = singleton network;
         dependsOn = singleton "opnform-api";
         ports = singleton "127.0.0.1:${toString clientPort}:3000";
+        extraOptions = singleton "--userns=auto";
         environment = {
           NUXT_PUBLIC_APP_URL = publicUrl;
           NUXT_PUBLIC_API_BASE = "${publicUrl}/api";
