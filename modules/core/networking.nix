@@ -61,7 +61,19 @@ in
       };
       firewall = {
         enable = true;
-        trustedInterfaces = lib.singleton "podman0";
+        # containers only need dns from the host: aardvark-dns, on 1153 when technitium holds 53.
+        # a compromised container shouldn't reach every service on the host
+        interfaces."podman+" =
+          let
+            dns = [
+              53
+              1153
+            ];
+          in
+          {
+            allowedTCPPorts = dns;
+            allowedUDPPorts = dns;
+          };
         extraCommands =
           concatMapStrings (refuseOutsiders "tcp") cfg.lanOnlyPorts.tcp
           + concatMapStrings (refuseOutsiders "udp") cfg.lanOnlyPorts.udp;
