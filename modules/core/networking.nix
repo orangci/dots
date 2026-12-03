@@ -20,11 +20,13 @@ let
     iptables = "127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10";
     ip6tables = "::1/128,fe80::/10,fc00::/7";
   };
-  # inserted ahead of nixos' own accept rules, so it applies whatever opened the port
+  # inserted ahead of nixos' own accept rules, so it applies whatever opened the port. -I puts
+  # each rule on top, so the accepts land above the refuse; iptables can't negate a source list
   refuseOutsiders =
     proto: port:
     concatMapStrings (cmd: ''
-      ${cmd} -I nixos-fw -p ${proto} --dport ${toString port} ! -s ${lanSources.${cmd}} -j nixos-fw-refuse
+      ${cmd} -I nixos-fw -p ${proto} --dport ${toString port} -j nixos-fw-refuse
+      ${cmd} -I nixos-fw -p ${proto} --dport ${toString port} -s ${lanSources.${cmd}} -j nixos-fw-accept
     '') (lib.attrNames lanSources);
   portsOption =
     proto:
