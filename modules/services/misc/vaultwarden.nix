@@ -18,6 +18,8 @@ in
   };
 
   config = mkIf cfg.enable {
+    # holds the argon2id hash of the /admin token; the token itself is the vaultwarden_admin_password
+    # key in secrets.yaml, which isn't deployed anywhere
     modules.security.sops.secrets.vaultwarden_admin_token.path = "/var/lib/vaultwarden.env";
     services.vaultwarden = {
       enable = true;
