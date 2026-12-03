@@ -2,6 +2,7 @@
   config,
   lib,
   sysadmin,
+  flakeSettings,
   ...
 }:
 let
@@ -21,10 +22,24 @@ in
         21027
       ];
     };
+    # the gui, over the tailnet only. syncthing refuses hosts other than localhost, hence the header
+    modules.services.infrastructure.caddy.virtualHosts =
+      lib.mkIf config.modules.services.infrastructure.caddy.enable
+        {
+          "https://syncthing.${flakeSettings.domains.tailnet}".extraConfig = ''
+            bind tailscale/syncthing
+            tls {
+              get_certificate tailscale
+            }
+            reverse_proxy localhost:8384 {
+              header_up Host {upstream_hostport}
+            }
+          '';
+        };
     services.syncthing = {
       enable = true;
       openDefaultPorts = true; # only works for single-user machines btw
-      guiAddress = "0.0.0.0:8384";
+      guiAddress = "127.0.0.1:8384";
       # i don't actually want this to be declarative lol
       overrideFolders = false;
       overrideDevices = false;
