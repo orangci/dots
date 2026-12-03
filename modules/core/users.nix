@@ -35,7 +35,7 @@ in
     users.users = mkIf cfg.autoDeclare (
       mapAttrs (name: user: {
         home = "/home/${name}";
-        homeMode = "755";
+        homeMode = "700";
         isNormalUser = true;
         description = name;
         initialPassword = "password";
