@@ -52,11 +52,22 @@ in
         "/var/lib/immich"
         "/var/lib/forgejo"
         "/var/lib/vaultwarden"
-        "/var/lib/private/zipline"
-        "/var/lib/postgresql"
         "/var/lib/matrix-synapse"
         "/var/lib/davis"
         "/var/lib/patchu"
+        "/var/lib/pocket-id"
+        "/var/lib/kavita"
+        "/var/lib/audiobookshelf"
+        "/var/lib/opnform"
+        "/var/lib/reviewbot"
+        "/var/lib/buzz-agenda"
+        # DynamicUser services keep their state here, /var/lib/<name> is only a symlink
+        "/var/lib/private/zipline"
+        "/var/lib/private/ntfy-sh"
+        "/var/lib/private/technitium-dns-server"
+        "/var/lib/private/wakapi"
+        "/var/lib/private/wastebin"
+        "/var/lib/private/mudaremote"
         "/var/backup/vaultwarden"
         "/var/backups/takina"
       ];
@@ -111,6 +122,7 @@ in
         ntfy = (enableServerModule 8812 { ntfy = false; }) // {
           scripts.services.enable = true;
           scripts.temperature.enable = true;
+          scripts.failure.enable = true;
         };
         glance = enableServerModule 8806 { glance = false; };
         #beszel = enableServerModule 8825 { };
