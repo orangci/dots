@@ -40,6 +40,8 @@ in
 
       settings = {
         DEFAULT.APP_NAME = "forgejo";
+        # info logs every request, which crawlers turn into most of the journal
+        log.LEVEL = "Warn";
         session.COOKIE_SECURE = true;
         service.DISABLE_REGISTRATION = true; # set to true after the first run
         time.DEFAULT_UI_LOCATION = config.time.timeZone;
