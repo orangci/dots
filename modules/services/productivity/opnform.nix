@@ -42,7 +42,10 @@ let
     # pick up security fixes in :latest on restart instead of reusing a stale cached image
     pull = "newer";
     networks = singleton network;
-    environmentFiles = singleton config.modules.security.sops.secrets.opnform-env.path;
+    environmentFiles = [
+      config.modules.security.sops.secrets.opnform-env.path
+      config.sops.templates.opnform-db-env.path
+    ];
     volumes = [
       "/var/lib/opnform/storage:/usr/share/nginx/html/storage:rw"
       "/run/postgresql:/run/postgresql:ro"
@@ -93,6 +96,7 @@ in
   config = mkIf cfg.enable {
     # needs APP_KEY (`base64:` followed by 32 random bytes in base64) and JWT_SECRET
     modules.security.sops.secrets.opnform-env.path = "/var/secrets/opnform-env";
+    sops.templates.opnform-db-env.content = "DB_PASSWORD=${config.sops.placeholder.postgresql-opnform-password}";
 
     modules.services.databases.postgresql = {
       users = singleton "opnform";
