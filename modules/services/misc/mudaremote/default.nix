@@ -21,6 +21,13 @@ in
     modules.security.sops.secrets.mudaremote-account-tokens.path =
       "/var/secrets/mudaremote-account-tokens";
 
+    # its own journal, so its chatter doesn't push everything else out of the main one
+    environment.etc."systemd/journald@mudaremote.conf".text = ''
+      [Journal]
+      MaxRetentionSec=6h
+      SystemMaxUse=256M
+    '';
+
     systemd.services.mudaremote-main = {
       description = "MudaRemote Mudae automation";
       wantedBy = [ "multi-user.target" ];
@@ -44,6 +51,8 @@ in
         PrivateTmp = true;
         ProtectSystem = "strict";
         ProtectHome = true;
+        # read with journalctl --namespace=mudaremote
+        LogNamespace = "mudaremote";
       };
     };
   };
