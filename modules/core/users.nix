@@ -47,7 +47,6 @@ in
           "wheel"
           "libvirtd"
           "lp"
-          "docker"
         ];
         shell = pkgs.fish;
         ignoreShellProgramCheck = true;
