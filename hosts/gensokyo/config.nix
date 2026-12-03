@@ -127,8 +127,7 @@ in
         glance = enableServerModule 8806 { glance = false; };
         #beszel = enableServerModule 8825 { };
         speedtest = enableServerModule 8816 { };
-        # compromised via an outdated image (cryptominer, 2026-12-03); off until rebuilt clean
-        #umami = enableServerModule 8820 { };
+        umami = enableServerModule 8820 { };
         wakapi = enableServerModule 8833 { };
       };
 
