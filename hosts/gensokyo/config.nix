@@ -68,6 +68,7 @@ in
         "/var/lib/private/wakapi"
         "/var/lib/private/wastebin"
         "/var/lib/private/mudaremote"
+        "/var/lib/private/digitan"
         "/var/backup/vaultwarden"
         "/var/backups/takina"
       ];
@@ -94,6 +95,7 @@ in
 
       media = {
         audiobookshelf = enableServerModule 8826 { };
+        digitan = enableServerModule 8828 { };
         immich = enableServerModule 8807 { };
         kavita = enableServerModule 8829 { };
       };

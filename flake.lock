@@ -162,6 +162,26 @@
         "type": "github"
       }
     },
+    "digitan": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796372122,
+        "narHash": "sha256-nVtqBzMElgBRcQ2LMRQBCODcuRQ8cdvhvQ543EqSxLs=",
+        "ref": "refs/heads/master",
+        "rev": "92bdb5465bc49beb0a99b828aaef8bcb128cc0cd",
+        "revCount": 13,
+        "type": "git",
+        "url": "https://git.orangc.net/c/digitan"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.orangc.net/c/digitan"
+      }
+    },
     "dns-nix": {
       "inputs": {
         "flake-utils": "flake-utils_2",
@@ -1385,6 +1405,7 @@
         "aagl": "aagl",
         "buzz-agenda": "buzz-agenda",
         "copyparty": "copyparty",
+        "digitan": "digitan",
         "dns-nix": "dns-nix",
         "hjem": "hjem",
         "hjem-rum": "hjem-rum",

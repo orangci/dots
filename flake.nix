@@ -150,6 +150,12 @@
       url = "git+https://git.orangc.net/c/buzz-agenda";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # myanimelist and book lists
+    digitan = {
+      url = "git+https://git.orangc.net/c/digitan";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
