@@ -9,6 +9,8 @@ let
     mkIf
     ;
   cfg = config.modules.services.misc.vaultwarden;
+  # vaultwarden itself; caddy takes cfg.port, which the tunnel and domains point at
+  rocketPort = cfg.port + 40;
 in
 {
   options.modules.services.misc.vaultwarden = lib.my.mkServerModule {
@@ -23,6 +25,16 @@ in
     modules.security.sops.secrets.vaultwarden_admin_token.path = "/var/lib/vaultwarden.env";
     # a changed secret doesn't restart the service on its own
     systemd.services.vaultwarden.restartTriggers = lib.singleton config.sops.secrets.vaultwarden_admin_token.sopsFileHash;
+    # cloudflare sets Cf-Connecting-IP on everything that comes through the tunnel, so /admin
+    # stays reachable from the lan and tailnet only
+    modules.services.infrastructure.caddy.virtualHosts.":${toString cfg.port}".extraConfig = ''
+      @publicAdmin {
+        path /admin /admin/*
+        header Cf-Connecting-IP *
+      }
+      respond @publicAdmin 404
+      reverse_proxy localhost:${toString rocketPort}
+    '';
     services.vaultwarden = {
       enable = true;
       backupDir = "/var/backup/vaultwarden";
@@ -30,7 +42,7 @@ in
       config = {
         domain = "https://${cfg.subdomain}.${flakeSettings.domains.primary}/";
         signupsAllowed = false;
-        rocketPort = cfg.port;
+        inherit rocketPort;
       };
     };
   };
