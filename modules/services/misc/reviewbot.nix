@@ -50,9 +50,9 @@ in
     modules.security.sops.secrets.reviewbot-env.path = "/var/secrets/reviewbot-env";
     modules.security.sops.secrets.reviewbot-private-key = {
       path = "/var/secrets/reviewbot-private-key.pem";
-      # the app's uid 1000 as the host sees it, see the uidmap below; /run/secrets is ramfs,
+      # the container's root as the host sees it, see the uidmap below; /run/secrets is ramfs,
       # which can't be idmapped
-      uid = uidBase + 1000;
+      uid = uidBase;
     };
     # owned by the sysadmin so the database can be restored or inspected without root
     systemd.tmpfiles.rules = singleton "d /var/lib/reviewbot 0755 ${sysadmin.username} root -";
@@ -64,8 +64,7 @@ in
 
     virtualisation.oci-containers.containers.reviewbot = {
       image = "ghcr.io/iostpa/reviewbot:latest";
-      # a fixed range rather than --userns=auto, so the key above can be owned by the right uid.
-      # without it the app ran as host uid 1000, the sysadmin
+      # a fixed range rather than --userns=auto, so the key above can be owned by the right uid
       extraOptions = [
         "--uidmap=0:${toString uidBase}:65536"
         "--gidmap=0:${toString uidBase}:65536"
