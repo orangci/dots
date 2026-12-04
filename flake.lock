@@ -169,11 +169,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796372122,
-        "narHash": "sha256-nVtqBzMElgBRcQ2LMRQBCODcuRQ8cdvhvQ543EqSxLs=",
+        "lastModified": 1796381086,
+        "narHash": "sha256-5t53wdZNOUVS7LyK99ceCbW01e7wSqz/L+T1doCaeEQ=",
         "ref": "refs/heads/master",
-        "rev": "92bdb5465bc49beb0a99b828aaef8bcb128cc0cd",
-        "revCount": 13,
+        "rev": "50d925330ec2dda9379f155eae9cfdbc0fa8073e",
+        "revCount": 15,
         "type": "git",
         "url": "https://git.orangc.net/c/digitan"
       },
