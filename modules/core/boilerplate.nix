@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   sysadmin,
   ...
 }:
@@ -26,10 +27,13 @@
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = false;
-    # pam would otherwise take passwords through keyboard-interactive
-    settings.KbdInteractiveAuthentication = false;
     settings.PermitRootLogin = "no";
+    extraConfig = ''
+      Match Address 127.0.0.0/8,::1,192.168.0.0/16,100.64.0.0/10,fd7a:115c:a1e0::/48
+        PasswordAuthentication yes
+    '';
   };
+  security.pam.services.sshd.unixAuth = lib.mkForce true;
 
   powerManagement.cpuFreqGovernor = "performance";
 }
