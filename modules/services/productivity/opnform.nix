@@ -40,12 +40,15 @@ let
   apiContainer = {
     image = "docker.io/jhumanj/opnform-api:latest";
     networks = singleton network;
+    extraOptions = singleton "--userns=auto";
     environmentFiles = [
       config.modules.security.sops.secrets.opnform-env.path
       config.sops.templates.opnform-db-env.path
     ];
     volumes = [
-      "/var/lib/opnform/storage:/usr/share/nginx/html/storage:rw"
+      # idmap keeps the files' owners on disk as the container sees them, whatever uids
+      # --userns=auto hands out, so the three api containers can share the volume
+      "/var/lib/opnform/storage:/usr/share/nginx/html/storage:rw,idmap"
       "/run/postgresql:/run/postgresql:ro"
     ];
     environment = {
@@ -169,7 +172,8 @@ in
       opnform-redis = {
         image = "docker.io/library/redis:7";
         networks = singleton network;
-        volumes = singleton "/var/lib/opnform/redis:/data";
+        volumes = singleton "/var/lib/opnform/redis:/data:idmap";
+        extraOptions = singleton "--userns=auto";
       };
 
       opnform-api = apiContainer // {
