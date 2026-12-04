@@ -188,6 +188,10 @@ in
 
   # passwordless nixos-rebuild in sudo makes a guessed password root
   modules.core.ssh.lanPasswords = false;
+  users.users.${sysadmin.username}.openssh.authorizedKeys.keys = [
+    # phone
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDnHWaSKTpYEE9TWdlhclESZZYIzEZOrhtKKSo3AoEjH"
+  ];
 
   services.smartd = {
     enable = true;
