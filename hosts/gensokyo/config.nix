@@ -186,13 +186,8 @@ in
     config.credential.helper = "store --file /home/${sysadmin.username}/.git-credentials";
   };
 
-  # keys only here, unlike boilerplate's lan passwords: with passwordless nixos-rebuild in sudo, a
-  # guessed password is root. keyboard-interactive goes too, since pam takes passwords through it
-  services.openssh = {
-    settings.KbdInteractiveAuthentication = false;
-    extraConfig = lib.mkForce "";
-  };
-  security.pam.services.sshd.unixAuth = lib.mkOverride 40 false;
+  # passwordless nixos-rebuild in sudo makes a guessed password root
+  modules.core.ssh.lanPasswords = false;
 
   services.smartd = {
     enable = true;
