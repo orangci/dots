@@ -35,6 +35,15 @@ in
       respond @publicAdmin 404
       reverse_proxy localhost:${toString rocketPort}
     '';
+    modules.security.sandbox.backup-vaultwarden = {
+      # the data folder too: sqlite may need to make the database's -shm file to read it
+      ReadWritePaths = [
+        "/var/lib/vaultwarden"
+        config.services.vaultwarden.backupDir
+      ];
+      RestrictAddressFamilies = [ "AF_UNIX" ];
+      IPAddressDeny = "any";
+    };
     services.vaultwarden = {
       enable = true;
       backupDir = "/var/backup/vaultwarden";

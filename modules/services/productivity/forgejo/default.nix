@@ -28,6 +28,12 @@ in
     };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.forgejo-dump = {
+      ReadWritePaths = [ config.services.forgejo.stateDir ];
+      # the database is sqlite
+      RestrictAddressFamilies = [ "AF_UNIX" ];
+      IPAddressDeny = "any";
+    };
     services.forgejo = {
       enable = true;
       package = pkgs.forgejo;

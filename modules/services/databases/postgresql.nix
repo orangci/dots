@@ -71,6 +71,12 @@ in
     modules.security.sops.secrets = lib.genAttrs (map passwordSecret cfg.users) (_: {
       owner = "postgres";
     });
+    modules.security.sandbox.postgresql-passwords = {
+      # removing the postgres user's ipc on exit would pull shared memory from under postgres
+      RemoveIPC = false;
+      RestrictAddressFamilies = [ "AF_UNIX" ];
+      IPAddressDeny = "any";
+    };
     # ensureUsers can't set passwords, so this does, after every start
     systemd.services.postgresql-passwords = {
       description = "Set PostgreSQL user passwords";

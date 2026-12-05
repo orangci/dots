@@ -54,6 +54,12 @@ in
   };
 
   config = mkIf (server.enable && cfg.enable) {
+    modules.security.sandbox.feysac-automatic-backups = {
+      ReadWritePaths = [ config.services.minecraft-servers.dataDir ];
+      # rcon on loopback, nothing else
+      IPAddressAllow = "localhost";
+      IPAddressDeny = "any";
+    };
     systemd.services.feysac-automatic-backups = {
       description = "Back up the Feysac world";
       path = [ pkgs.gzip ];

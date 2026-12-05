@@ -37,6 +37,14 @@ in
         LIBRETRANSLATE_API_URL = "https://${libretranslate.subdomain}.${flakeSettings.domains.primary}";
       };
     };
+    modules.security.sandbox.takina-postgres-backup = {
+      # removing the postgres user's ipc on exit would pull shared memory from under postgres
+      RemoveIPC = false;
+      ReadWritePaths = [ "/var/backups/takina" ];
+      # pg_dump goes over the socket
+      RestrictAddressFamilies = [ "AF_UNIX" ];
+      IPAddressDeny = "any";
+    };
     # the backup runs as postgres, which can't create directories in /var/backups
     systemd.tmpfiles.rules = singleton "d /var/backups/takina 0750 postgres postgres -";
 
