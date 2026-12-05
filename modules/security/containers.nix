@@ -74,6 +74,9 @@ in
       iptables -D FORWARD -i podman+ -j nixos-containers 2>/dev/null || true
       iptables -F nixos-containers 2>/dev/null || iptables -N nixos-containers
       iptables -A nixos-containers -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+      # docker's br_netfilter sends traffic within a bridge through here too; neighbours on one
+      # network may talk
+      iptables -A nixos-containers -m physdev --physdev-is-bridged -j RETURN
       iptables -A nixos-containers -d ${private} -j REJECT
       iptables -I FORWARD -i podman+ -j nixos-containers
     '';
