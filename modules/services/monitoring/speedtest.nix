@@ -23,7 +23,11 @@ in
     virtualisation.oci-containers.containers.speedtest-tracker = {
       image = "lscr.io/linuxserver/speedtest-tracker:latest";
       # its own uids instead of host uid 1000, which is the admin user; :U hands it the volume
-      extraOptions = [ "--userns=auto" ];
+      extraOptions = [
+        "--userns=auto"
+        # s6 chowns its dirs and drops to the PUID below, and nginx binds 80
+        "--cap-add=CHOWN,SETUID,SETGID,DAC_OVERRIDE,FOWNER,NET_BIND_SERVICE"
+      ];
       volumes = [ "/var/lib/speedtest-tracker:/config:U" ];
       ports = [ "127.0.0.1:${toString cfg.port}:80" ];
       environmentFiles = [ config.modules.security.sops.secrets.speedtest-app-key.path ];

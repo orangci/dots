@@ -8,14 +8,11 @@ let
   inherit (lib)
     mkIf
     singleton
-    genAttrs
-    getExe
     ;
   cfg = config.modules.services.productivity.opnform;
   publicUrl = "https://${cfg.subdomain}.${flakeSettings.domains.primary}";
-  podman = getExe config.virtualisation.podman.package;
 
-  # redis is reached by name, which only works on a non-default podman network
+  # one network for all five, so the api reaches redis by name
   network = "opnform";
 
   # the client and the api's php-fpm are published on loopback for caddy to route between
@@ -40,7 +37,11 @@ let
   apiContainer = {
     image = "docker.io/jhumanj/opnform-api:latest";
     networks = singleton network;
-    extraOptions = singleton "--userns=auto";
+    extraOptions = [
+      "--userns=auto"
+      # the entrypoint fixes up storage's owners and modes, then php-fpm drops to www-data
+      "--cap-add=CHOWN,SETUID,SETGID,FOWNER,DAC_OVERRIDE"
+    ];
     environmentFiles = [
       config.modules.security.sops.secrets.opnform-env.path
       config.sops.templates.opnform-db-env.path
@@ -73,13 +74,6 @@ let
     };
   };
 
-  containers = [
-    "opnform-api"
-    "opnform-api-worker"
-    "opnform-api-scheduler"
-    "opnform-client"
-    "opnform-redis"
-  ];
   # the ones that talk to postgres
   databaseContainers = [
     "opnform-api"
@@ -133,10 +127,6 @@ in
       }
     '';
 
-    # technitium holds 0.0.0.0:53, so aardvark-dns can't bind the network's gateway on 53 when it
-    # loses the race at boot. netavark forwards the containers' dns queries to this port instead
-    virtualisation.containers.containersConf.settings.network.dns_bind_port = 1153;
-
     systemd.tmpfiles.rules = [
       "d /var/lib/opnform 0755 root root -"
       "d /var/lib/opnform/storage 0777 root root -"
@@ -144,36 +134,22 @@ in
       "d /var/lib/opnform/redis 0750 999 999 -"
     ];
 
-    systemd.services = {
-      podman-network-opnform = {
-        description = "Podman network for OpnForm";
-        wantedBy = [ "multi-user.target" ];
-        before = map (name: "podman-${name}.service") containers;
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
-        script = ''
-          ${podman} network exists ${network} || ${podman} network create --interface-name podman1 ${network}
-        '';
-      };
-
-      postgresql = {
-        before = map (name: "podman-${name}.service") databaseContainers;
-        requiredBy = map (name: "podman-${name}.service") databaseContainers;
-      };
-    }
-    // genAttrs (map (name: "podman-${name}") containers) (_: {
-      requires = [ "podman-network-opnform.service" ];
-      after = [ "podman-network-opnform.service" ];
-    });
+    systemd.services.postgresql = {
+      before = map (name: "podman-${name}.service") databaseContainers;
+      requiredBy = map (name: "podman-${name}.service") databaseContainers;
+    };
 
     virtualisation.oci-containers.containers = {
       opnform-redis = {
         image = "docker.io/library/redis:7";
         networks = singleton network;
         volumes = singleton "/var/lib/opnform/redis:/data:idmap";
-        extraOptions = singleton "--userns=auto";
+        extraOptions = [
+          "--userns=auto"
+          "--read-only"
+          # the entrypoint chowns /data, then drops to the redis user
+          "--cap-add=CHOWN,SETUID,SETGID"
+        ];
       };
 
       opnform-api = apiContainer // {
@@ -210,7 +186,10 @@ in
         networks = singleton network;
         dependsOn = singleton "opnform-api";
         ports = singleton "127.0.0.1:${toString clientPort}:3000";
-        extraOptions = singleton "--userns=auto";
+        extraOptions = [
+          "--userns=auto"
+          "--read-only"
+        ];
         environment = {
           NUXT_PUBLIC_APP_URL = publicUrl;
           NUXT_PUBLIC_API_BASE = "${publicUrl}/api";

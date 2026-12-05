@@ -31,7 +31,10 @@ in
     virtualisation.oci-containers.containers.umami = {
       # postgresql-latest stopped being updated, and its stale next.js is how this got broken into
       image = "ghcr.io/umami-software/umami:latest";
-      extraOptions = singleton "--userns=auto";
+      extraOptions = [
+        "--userns=auto"
+        "--read-only"
+      ];
       ports = [ "127.0.0.1:${toString cfg.port}:3000" ];
       environmentFiles = [
         config.modules.security.sops.secrets.umami-app-secret.path

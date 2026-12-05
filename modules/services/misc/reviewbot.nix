@@ -68,6 +68,7 @@ in
       extraOptions = [
         "--uidmap=0:${toString uidBase}:65536"
         "--gidmap=0:${toString uidBase}:65536"
+        "--read-only"
       ];
       ports = singleton "127.0.0.1:${toString cfg.port}:3000";
       volumes = [
