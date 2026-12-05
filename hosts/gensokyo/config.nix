@@ -60,7 +60,6 @@ in
         "/var/lib/audiobookshelf"
         "/var/lib/opnform"
         "/var/lib/reviewbot"
-        "/var/lib/buzz-agenda"
         # DynamicUser services keep their state here, /var/lib/<name> is only a symlink
         "/var/lib/private/zipline"
         "/var/lib/private/ntfy-sh"
@@ -134,7 +133,6 @@ in
       };
 
       productivity = {
-        buzz-agenda.enable = true;
         forgejo = (enableServerModule 8805 { }) // {
           runner.uuid = "0fb6e3b5-9778-4cda-af22-0ef67ceb66f8";
           renovate.enable = true;
