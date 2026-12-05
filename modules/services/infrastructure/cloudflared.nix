@@ -42,6 +42,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    modules.security.sandbox = {
+      cloudflared-tunnel-homelab = { };
+      cloudflared-dns-route = { };
+    };
     modules.security.sops.secrets."cloudflared/cert.pem".path = "/var/secrets/cloudflared/cert.pem";
     modules.security.sops.secrets."cloudflared/credentials.json".path =
       "/var/secrets/cloudflared/credentials.json";

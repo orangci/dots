@@ -18,6 +18,7 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.mudaremote-main = { };
     modules.security.sops.secrets.mudaremote-account-tokens.path =
       "/var/secrets/mudaremote-account-tokens";
 

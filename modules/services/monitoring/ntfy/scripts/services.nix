@@ -101,6 +101,7 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.ntfy-script-services = { };
     environment.systemPackages = singleton script;
     modules.services.monitoring.ntfy.acl = singleton "*:${cfg.topic}:read";
     systemd.services.ntfy-script-services = {

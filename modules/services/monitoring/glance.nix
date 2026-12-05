@@ -49,6 +49,7 @@ in
     };
   # maybe in the future https://github.com/glanceapp/community-widgets/blob/main/widgets/google-calendar-list-by-anant-j/README.md
   config = mkIf cfg.enable {
+    modules.security.sandbox.glance = { };
     modules.security.sops.secrets = {
       technitium-api-token.path = "/var/secrets/technitium-api-token";
       immich-api-key.path = "/var/secrets/immich-api-key";

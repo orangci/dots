@@ -31,6 +31,7 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.copyparty.ReadWritePaths = [ "/srv/files" ];
     nixpkgs.overlays = singleton inputs.copyparty.overlays.default;
     users.users.${sysadmin.username}.extraGroups = singleton "copyparty";
     modules.security.sops.secrets.copyparty-password = {

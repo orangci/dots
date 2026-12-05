@@ -15,6 +15,16 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.kavita = {
+      # .net compiles at runtime
+      MemoryDenyWriteExecute = false;
+      ReadWritePaths = singleton "/var/lib/kavita";
+      # private collections stay out of sight; the rest of /srv is read only
+      InaccessiblePaths = [
+        "-/srv/files/media/.cosine"
+        "-/srv/files/school"
+      ];
+    };
     # so kavita can access copyparty directories
     users.users.kavita.extraGroups = mkIf config.modules.services.files.copyparty.enable (
       singleton "copyparty"

@@ -82,6 +82,7 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.ntfy-script-temperature = { };
     modules.services.monitoring.ntfy.acl = singleton "*:${cfg.topic}:read";
     systemd.services.ntfy-script-temperature = {
       description = "Ntfy temperature script";
