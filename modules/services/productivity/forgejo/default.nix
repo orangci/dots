@@ -100,7 +100,69 @@ in
 
     # the runners give up when forgejo's mid-restart
     systemd.services.forgejo-runner-forgejo.after = [ "forgejo.service" ];
-    systemd.services.forgejo-runner-docker.after = [ "forgejo.service" ];
+    systemd.services.forgejo-runner-docker = {
+      requires = [ "ci-docker.service" ];
+      after = [
+        "forgejo.service"
+        "ci-docker.service"
+      ];
+      # the rootless daemon's socket is ci-docker's alone, and the host's docker group no business
+      serviceConfig = {
+        DynamicUser = lib.mkForce false;
+        User = "ci-docker";
+        Group = "ci-docker";
+        SupplementaryGroups = lib.mkForce [ ];
+      };
+    };
+
+    # a rootless docker for the docker runner: its jobs hold the socket, so escaping one lands
+    # as ci-docker rather than root, and the isolated slice keeps it off the lan and the box
+    users.users.ci-docker = {
+      isSystemUser = true;
+      group = "ci-docker";
+      home = "/var/lib/ci-docker";
+      subUidRanges = lib.singleton {
+        startUid = 200000;
+        count = 65536;
+      };
+      subGidRanges = lib.singleton {
+        startGid = 200000;
+        count = 65536;
+      };
+    };
+    users.groups.ci-docker = { };
+    systemd.services.ci-docker = {
+      description = "Rootless Docker for CI";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+      # newuidmap and newgidmap
+      path = [ "/run/wrappers" ];
+      environment = {
+        HOME = "/var/lib/ci-docker";
+        XDG_RUNTIME_DIR = "/run/ci-docker";
+      };
+      serviceConfig = {
+        Type = "notify";
+        NotifyAccess = "all";
+        Delegate = true;
+        KillMode = "mixed";
+        User = "ci-docker";
+        Group = "ci-docker";
+        StateDirectory = "ci-docker";
+        RuntimeDirectory = "ci-docker";
+        RuntimeDirectoryMode = "0700";
+        ExecStart = "${pkgs.docker}/bin/dockerd-rootless";
+        Restart = "always";
+        RestartSec = 2;
+        LimitNOFILE = "infinity";
+        LimitNPROC = "infinity";
+      };
+    };
+    modules.security.isolate = [
+      "ci-docker"
+      "forgejo-runner-docker"
+    ];
 
     virtualisation.docker.enable = true;
     networking.firewall = {
@@ -156,8 +218,7 @@ in
             };
           };
         };
-        # for workflows that build images: `runs-on: docker` gets the socket, and with it root
-        # on this box, so only ask for it where needed
+        # for workflows that build images: `runs-on: docker` gets ci-docker's socket
         instances.docker = {
           enable = true;
           secrets.server.connections.default.token_url =
@@ -167,7 +228,7 @@ in
               url = server;
               uuid = "32333233-3363-6230-3633-393136303061";
             };
-            container.docker_host = "unix:///run/docker.sock";
+            container.docker_host = "unix:///run/ci-docker/docker.sock";
             cache.enabled = false;
             runner = {
               capacity = 1;
