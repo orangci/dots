@@ -87,41 +87,91 @@ in
         };
       };
     };
-    modules.security.sops.secrets.forgejo-runner-registration-token.path =
-      "/var/secrets/forgejo-runner-registration-token";
+    modules.security.sops.secrets = {
+      forgejo-runner-registration-token.path = "/var/secrets/forgejo-runner-registration-token";
+      # 40 hex characters; the docker runner's uuid below is its first 16 as ascii
+      forgejo-runner-docker-secret.owner = "forgejo";
+    };
+
+    # registering is idempotent, so forgejo (re)registers the docker runner every start. it's
+    # scoped to the sysadmin's repos
+    systemd.services.forgejo.serviceConfig.ExecStartPost =
+      lib.singleton "${lib.getExe config.services.forgejo.package} forgejo-cli actions register --name docker --scope c --secret-file ${config.sops.secrets.forgejo-runner-docker-secret.path}";
 
     virtualisation.docker.enable = true;
-    networking.firewall.interfaces = lib.genAttrs [ "docker0" "br-+" ] (_: {
-      allowedTCPPorts = lib.singleton cachePort;
-    });
-    services.forgejo-runner = {
-      package = pkgs.forgejo-runner;
-      instances.forgejo = {
-        enable = true;
-        secrets.server.connections.default.token_url =
-          config.modules.security.sops.secrets.forgejo-runner-registration-token.path;
-        settings = {
-          server.connections.default = {
-            url = "https://${cfg.subdomain}.${flakeSettings.domains.primary}";
-            inherit (cfg.runner) uuid;
+    networking.firewall = {
+      interfaces = lib.genAttrs [ "docker0" "br-+" ] (_: {
+        allowedTCPPorts = lib.singleton cachePort;
+      });
+      # jobs get the internet and tailscale's dns, not the lan, the tailnet or other containers.
+      # docker jumps to DOCKER-USER ahead of its own accepts, and leaves what's in it alone
+      extraCommands = ''
+        iptables -N DOCKER-USER 2>/dev/null || true
+        iptables -D DOCKER-USER -j nixos-docker 2>/dev/null || true
+        iptables -F nixos-docker 2>/dev/null || iptables -N nixos-docker
+        iptables -A nixos-docker -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+        iptables -A nixos-docker -m physdev --physdev-is-bridged -j RETURN
+        iptables -A nixos-docker -d 100.100.100.100 -p udp --dport 53 -j RETURN
+        iptables -A nixos-docker -d 100.100.100.100 -p tcp --dport 53 -j RETURN
+        iptables -A nixos-docker -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16 -j REJECT
+        iptables -I DOCKER-USER -j nixos-docker
+      '';
+      extraStopCommands = ''
+        iptables -D DOCKER-USER -j nixos-docker 2>/dev/null || true
+      '';
+    };
+
+    services.forgejo-runner =
+      let
+        server = "https://${cfg.subdomain}.${flakeSettings.domains.primary}";
+      in
+      {
+        package = pkgs.forgejo-runner;
+        instances.forgejo = {
+          enable = true;
+          secrets.server.connections.default.token_url =
+            config.modules.security.sops.secrets.forgejo-runner-registration-token.path;
+          settings = {
+            server.connections.default = {
+              url = server;
+              inherit (cfg.runner) uuid;
+            };
+            # no docker socket in the jobs: with one, any job, or any action it pulls in, is root
+            # here. each job still gets a docker network of its own
+            container.docker_host = "-";
+            # a fixed port, so the firewall can let the job networks reach the cache and nothing else
+            cache.port = cachePort;
+            runner = {
+              capacity = 5;
+              labels = [
+                "ubuntu-latest:docker://william/action-runners:ubuntu-24.04"
+                "ubuntu-24.04:docker://william/action-runners:ubuntu-24.04"
+                "ubuntu-22.04:docker://william/action-runners:ubuntu-22.04"
+                "nixos-latest:docker://nixos/nix"
+              ];
+            };
           };
-          # each job gets its own docker network. on the host's network, a job (or any action or
-          # dependency it pulls in) could reach everything listening on 127.0.0.1
-          container.docker_host = "unix:///run/docker.sock";
-          # a fixed port, so the firewall can let the job networks reach the cache and nothing else
-          cache.port = cachePort;
-          runner = {
-            capacity = 5;
-            labels = [
-              "ubuntu-latest:docker://william/action-runners:ubuntu-24.04"
-              "ubuntu-24.04:docker://william/action-runners:ubuntu-24.04"
-              "ubuntu-22.04:docker://william/action-runners:ubuntu-22.04"
-              "nixos-latest:docker://nixos/nix"
-            ];
+        };
+        # for workflows that build images: `runs-on: docker` gets the socket, and with it root
+        # on this box, so only ask for it where needed
+        instances.docker = {
+          enable = true;
+          secrets.server.connections.default.token_url =
+            config.modules.security.sops.secrets.forgejo-runner-docker-secret.path;
+          settings = {
+            server.connections.default = {
+              url = server;
+              uuid = "32333233-3363-6230-3633-393136303061";
+            };
+            container.docker_host = "unix:///run/docker.sock";
+            cache.enabled = false;
+            runner = {
+              capacity = 1;
+              labels = lib.singleton "docker:docker://william/action-runners:ubuntu-24.04";
+            };
           };
         };
       };
-    };
     systemd.services.forgejo.preStart =
       let
         catppuccinTheme = pkgs.fetchzip {
