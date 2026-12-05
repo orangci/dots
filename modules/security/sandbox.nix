@@ -79,7 +79,8 @@ in
         serviceConfig = lib.mapAttrs (_: lib.mkOverride 90) (baseline // extra);
       }) cfg.sandbox)
       (lib.genAttrs cfg.isolate (_: {
-        serviceConfig.Slice = "isolated.slice";
+        # some upstream modules group their units in a slice of their own, immich among them
+        serviceConfig.Slice = lib.mkForce "isolated.slice";
       }))
     ];
     systemd.slices.isolated = lib.mkIf (cfg.isolate != [ ]) {
