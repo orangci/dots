@@ -81,22 +81,18 @@ in
       (lib.genAttrs cfg.isolate (_: {
         serviceConfig.Slice = "isolated.slice";
       }))
-      # the firewall's cgroup match needs the slice to exist when the rules load
-      (lib.mkIf (cfg.isolate != [ ]) {
-        firewall = {
-          wants = [ "isolated.slice" ];
-          after = [ "isolated.slice" ];
-        };
-      })
     ];
     systemd.slices.isolated = lib.mkIf (cfg.isolate != [ ]) {
       description = "Services kept off the host's other services";
     };
 
     networking.firewall = lib.mkIf (cfg.isolate != [ ]) {
+      # the cgroup match refuses a slice that doesn't exist yet, at boot or on a first switch
       extraCommands =
-        isolationRules "iptables" "100.100.100.100"
-          "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16"
+        "${config.systemd.package}/bin/systemctl start isolated.slice\n"
+        +
+          isolationRules "iptables" "100.100.100.100"
+            "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16"
         + isolationRules "ip6tables" "fd7a:115c:a1e0::53" "fc00::/7,fe80::/10";
       extraStopCommands = ''
         ip46tables -D OUTPUT -m cgroup --path isolated.slice -j nixos-isolated 2>/dev/null || true
