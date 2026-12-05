@@ -14,6 +14,22 @@ in
 {
   options.modules.programs.syncthing.enable = mkEnableOption "Syncthing folder syncing";
   config = lib.mkIf cfg.enable {
+    # an empty home with only syncthing's own state and the synced folders in it. a folder
+    # added in the gui elsewhere in home needs binding here too
+    modules.security.sandbox.syncthing = {
+      ProtectHome = "tmpfs";
+      BindPaths = [
+        "/home/${sysadmin.username}/.local/share/syncthing"
+        "/home/${sysadmin.username}/docs"
+      ];
+      # local discovery lists the network interfaces
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+        "AF_NETLINK"
+      ];
+    };
     # peers elsewhere still connect through syncthing's relays
     modules.core.networking.lanOnlyPorts = {
       tcp = [ 22000 ];

@@ -51,6 +51,19 @@ in
   };
 
   config = mkIf cfg.enable {
+    modules.security.sandbox.caddy = {
+      # 80 and 443. net_admin only bought bigger quic buffers
+      CapabilityBoundingSet = "CAP_NET_BIND_SERVICE";
+      AmbientCapabilities = "CAP_NET_BIND_SERVICE";
+      # the tailscale listeners watch the network interfaces
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+        "AF_NETLINK"
+      ];
+      ReadWritePaths = [ "/var/lib/caddy" ];
+    };
     modules.security.sops.secrets.caddy-env = {
       path = "/var/secrets/caddy-env";
       owner = "caddy";

@@ -31,7 +31,16 @@ in
   };
 
   config = mkIf cfg.enable {
-    modules.security.sandbox.copyparty.ReadWritePaths = [ "/srv/files" ];
+    modules.security.sandbox.copyparty = {
+      ReadWritePaths = [ "/srv/files" ];
+      # it lists the network interfaces to show its addresses
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+        "AF_NETLINK"
+      ];
+    };
     nixpkgs.overlays = singleton inputs.copyparty.overlays.default;
     users.users.${sysadmin.username}.extraGroups = singleton "copyparty";
     modules.security.sops.secrets.copyparty-password = {
