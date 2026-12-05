@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  sysadmin,
   ...
 }:
 
@@ -12,6 +11,8 @@ let
     ;
 
   cfg = config.modules.services.productivity.vscode;
+  user = "code";
+  home = "/home/${user}";
 in
 {
   options.modules.services.productivity.vscode = lib.my.mkServerModule {
@@ -23,17 +24,26 @@ in
   config = mkIf cfg.enable {
     modules.security.sops.secrets.vscode-server-connection-token = {
       path = "/var/secrets/vscode-server-connection-token";
-      owner = sysadmin.username;
+      owner = user;
+    };
+
+    # its own user without wheel: whoever gets past the token gets a shell, but not root, and
+    # not the sysadmin's home with its keys
+    users.users.${user} = {
+      isNormalUser = true;
+      inherit home;
+      homeMode = "700";
+      shell = pkgs.fish;
     };
 
     services.openvscode-server = {
       enable = true;
       inherit (cfg) port;
 
-      # use your user home
-      user = sysadmin.username;
-      serverDataDir = "/home/${sysadmin.username}/.vscode-server";
-      extensionsDir = "/home/${sysadmin.username}/.vscode-server/extensions";
+      inherit user;
+      group = "users";
+      serverDataDir = "${home}/.vscode-server";
+      extensionsDir = "${home}/.vscode-server/extensions";
 
       telemetryLevel = "crash";
       connectionTokenFile = config.modules.security.sops.secrets.vscode-server-connection-token.path;
