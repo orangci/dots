@@ -44,6 +44,13 @@ in
     };
     security.sops.enable = true;
     security.sudo-rs.enable = true;
+    # none of these have any business talking to the rest of the box
+    security.isolate = [
+      "audiobookshelf"
+      "copyparty"
+      "kavita"
+      "wastebin"
+    ];
     security.restic = {
       enable = true;
       paths = [
