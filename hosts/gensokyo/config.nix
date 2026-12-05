@@ -44,12 +44,25 @@ in
     };
     security.sops.enable = true;
     security.sudo-rs.enable = true;
-    # none of these have any business talking to the rest of the box
+    # none of these have any business talking to the rest of the box. postgres and redis over
+    # unix sockets are unaffected, and our own domains resolve to cloudflare, so these still
+    # reach pocket-id and friends the long way round
     security.isolate = [
       "audiobookshelf"
       "copyparty"
+      "digitan"
+      "immich-machine-learning"
       "kavita"
+      "libretranslate"
+      "miniflux"
+      "mudaremote-main"
+      "ntfy-sh"
+      "pocket-id"
+      "searx"
+      "takina"
+      "wakapi"
       "wastebin"
+      "zipline"
     ];
     security.restic = {
       enable = true;
