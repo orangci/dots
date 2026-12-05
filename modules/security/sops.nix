@@ -4,6 +4,7 @@
   lib,
   pkgs,
   inputs,
+  host,
   ...
 }:
 let
@@ -26,7 +27,8 @@ in
     ];
 
     sops = {
-      defaultSopsFile = ../../secrets/secrets.yaml;
+      # each host can only decrypt its own file and shared.yaml, see .sops.yaml
+      defaultSopsFile = ../../secrets/${host}.yaml;
       defaultSopsFormat = "yaml";
       age = {
         sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];

@@ -78,7 +78,7 @@ If you want to integrate these into your modules manually:
 ```
 
 ## Individual Server Modules
-Guides to invidual server modules where necessary. Please assume that any YAML snippets belong in `secrets/secrets.yaml` unless stated otherwise.
+Guides to invidual server modules where necessary. Please assume that any YAML snippets belong in `secrets/gensokyo.yaml` unless stated otherwise.
 
 ### Forgejo
 ```yaml

@@ -12,7 +12,7 @@ How this flake is put together, so future me (or a brave stranger) doesn't have 
 - `home/` ~ home-manager modules. Everything lives under `hmModules.*`.
 - `lib/` ~ my own helper functions, available as `lib.my.*`.
 - `pkgs/` ~ packages exposed by the flake (the docs site, mudaremote).
-- `secrets/` ~ the sops-encrypted `secrets.yaml`. See [secrets](./secrets.md).
+- `secrets/` ~ the sops-encrypted secrets, one file per host plus `shared.yaml` and `archive.yaml`. See [secrets](./secrets.md).
 - `assets/` ~ random files that don't belong anywhere else (browser extension settings, wallpapers and such).
 
 ## Hosts

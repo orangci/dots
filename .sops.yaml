@@ -6,8 +6,28 @@ keys:
   - &gensokyo_admin age164a5t6cdvxz7qk3s78ymxjf02wj3xh8k653hxrscu6htt8a7wpmqdlwsec
   - &gensokyo_server age1ur7jf6ygdwsfwyp6ef0qt2472qqq0g487x7ett88cxejlfkxhyqqmw89a6
 
+# each host reads its own file and the shared one, so a broken-into gensokyo can't read
+# komashi's secrets or the archive. komashi_admin is on every file so all of them can be
+# edited from komashi
 creation_rules:
-  - path_regex: secrets/secrets.yaml$
+  - path_regex: secrets/gensokyo\.yaml$
+    key_groups:
+      - age:
+          - *master
+          - *komashi_admin
+          - *gensokyo_admin
+          - *gensokyo_server
+        pgp:
+          - *master_pgp
+  - path_regex: secrets/komashi\.yaml$
+    key_groups:
+      - age:
+          - *master
+          - *komashi_admin
+          - *komashi_server
+        pgp:
+          - *master_pgp
+  - path_regex: secrets/shared\.yaml$
     key_groups:
       - age:
           - *master
@@ -15,5 +35,13 @@ creation_rules:
           - *komashi_server
           - *gensokyo_admin
           - *gensokyo_server
+        pgp:
+          - *master_pgp
+  # what no module deploys any more, kept in case one comes back
+  - path_regex: secrets/archive\.yaml$
+    key_groups:
+      - age:
+          - *master
+          - *komashi_admin
         pgp:
           - *master_pgp

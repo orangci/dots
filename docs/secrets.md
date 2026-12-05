@@ -1,5 +1,11 @@
 # Secrets
-Secrets in this flake are managed with sops-nix in the [modules.security.sops](/modules/security/sops.nix) module. The encrypted secrets all live in [`secrets/secrets.yaml`](../secrets/secrets.yaml).
+Secrets in this flake are managed with sops-nix in the [modules.security.sops](/modules/security/sops.nix) module. The encrypted secrets are split by who may read them, so a host that's broken into gives up its own secrets and nobody else's:
+
+- `secrets/<host>.yaml` is what that host deploys, e.g. [`gensokyo.yaml`](../secrets/gensokyo.yaml). It's each host's default file.
+- [`secrets/shared.yaml`](../secrets/shared.yaml) is for secrets several hosts need; a module points at it with `sopsFile`.
+- [`secrets/archive.yaml`](../secrets/archive.yaml) holds secrets no module deploys any more. Only the master key and komashi can read it. Move a secret back into a host's file before re-enabling its module.
+
+[`.sops.yaml`](../.sops.yaml) has a creation rule per file that says whose keys it's encrypted to.
 
 ## Keys
 ### How to make a key with your personal SSH key
@@ -32,7 +38,7 @@ That will return the public age key, which goes into [`.sops.yaml`](../.sops.yam
 These machine specific keys do not need to be backed up, unlike the *master key* which you should create and place inside a USB or other safe location.
 
 ## Interacting with the module
-Example `secrets.yaml`:
+Example `secrets/<host>.yaml`:
 
 ```yaml
 my-secret: test
@@ -46,6 +52,7 @@ Example module usage:
 modules.security.sops.secrets.my-secret = {};
 modules.security.sops.secrets."nested/secret" = {
     # All below options are optional.
+    sopsFile = ../../secrets/shared.yaml;
     path = "/home/orangc/secret";
     owner = "orangc";
     group = "fumos";
@@ -56,14 +63,18 @@ modules.security.sops.secrets."nested/secret" = {
 ## Everyday use
 Edit the secrets (opens `$EDITOR`, re-encrypts on save):
 
-`sops secrets/secrets.yaml`
+`sops secrets/gensokyo.yaml`
 
-Secrets are conventionally placed under `/var/secrets/` on the machine, e.g. `modules.security.sops.secrets.ntfy-env.path = "/var/secrets/ntfy-env";`. Modules that need a secret declare it themselves, so you only have to add the value to `secrets.yaml`.
+Moving a secret between files means decrypting it from one and setting it in the other, as `sops set` re-encrypts to the destination's keys:
+
+`sops decrypt --extract '["vikunja-env"]' secrets/archive.yaml | sops set --value-stdin secrets/gensokyo.yaml '["vikunja-env"]'`, then `sops unset secrets/archive.yaml '["vikunja-env"]'`.
+
+Secrets are conventionally placed under `/var/secrets/` on the machine, e.g. `modules.security.sops.secrets.ntfy-env.path = "/var/secrets/ntfy-env";`. Modules that need a secret declare it themselves, so you only have to add the value to the host's file.
 
 ### Adding a new machine
 1. Generate its keys as described above.
-2. Add them to [`.sops.yaml`](../.sops.yaml) (both the `keys` list and the `creation_rules`).
-3. Re-encrypt the file so the new machine can read it: `sops updatekeys secrets/secrets.yaml`
+2. Add them to [`.sops.yaml`](../.sops.yaml): the `keys` list, a creation rule for `secrets/<host>.yaml`, and the rule for `shared.yaml`.
+3. Re-encrypt so the new machine can read the shared file: `sops updatekeys secrets/shared.yaml`
 
 The same applies when you remove a machine or rotate a key.
 
