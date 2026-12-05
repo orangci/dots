@@ -23,7 +23,7 @@ in
       secretFile = config.modules.security.sops.secrets.wastebin-env.path;
       settings = {
         WASTEBIN_BASE_URL = "https://${cfg.subdomain}.${flakeSettings.domains.primary}";
-        WASTEBIN_ADDRESS_PORT = "0.0.0.0:${toString cfg.port}";
+        WASTEBIN_ADDRESS_PORT = "127.0.0.1:${toString cfg.port}";
         WASTEBIN_THEME = "catppuccin";
         # WASTEBIN_PASTE_EXPIRATIONS = "";
       };

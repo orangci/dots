@@ -39,7 +39,7 @@ in
       adminPasswordFile = config.modules.security.sops.secrets."davis/admin-password".path;
       appSecretFile = config.modules.security.sops.secrets."davis/app-secret".path;
       nginx.listen = singleton {
-        addr = "0.0.0.0";
+        addr = "127.0.0.1";
         inherit (cfg) port;
       };
     };
