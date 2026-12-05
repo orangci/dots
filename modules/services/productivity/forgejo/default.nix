@@ -99,9 +99,8 @@ in
       lib.singleton "${lib.getExe config.services.forgejo.package} forgejo-cli actions register --name docker --scope c --secret-file ${config.sops.secrets.forgejo-runner-docker-secret.path}";
 
     # the runners give up when forgejo's mid-restart
-    systemd.services = lib.genAttrs [ "forgejo-runner-forgejo" "forgejo-runner-docker" ] (_: {
-      after = [ "forgejo.service" ];
-    });
+    systemd.services.forgejo-runner-forgejo.after = [ "forgejo.service" ];
+    systemd.services.forgejo-runner-docker.after = [ "forgejo.service" ];
 
     virtualisation.docker.enable = true;
     networking.firewall = {
