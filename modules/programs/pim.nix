@@ -32,8 +32,6 @@ in
         ]
         (_: {
           owner = sysadmin.username;
-          # komashi reads these too
-          sopsFile = ../../secrets/shared.yaml;
         })
       # same secret as the ntfy scripts use, but readable by the user
       // optionalAttrs cfg.ntfy {

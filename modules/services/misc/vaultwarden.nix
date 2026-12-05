@@ -21,7 +21,7 @@ in
 
   config = mkIf cfg.enable {
     # holds the argon2id hash of the /admin token; the token itself is the vaultwarden_admin_password
-    # key in archive.yaml, which no host can read
+    # key in secrets.yaml, which isn't deployed anywhere
     modules.security.sops.secrets.vaultwarden_admin_token.path = "/var/lib/vaultwarden.env";
     # a changed secret doesn't restart the service on its own
     systemd.services.vaultwarden.restartTriggers = lib.singleton config.sops.secrets.vaultwarden_admin_token.sopsFileHash;
