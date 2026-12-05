@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  sysadmin,
   ...
 }:
 
@@ -34,6 +35,24 @@ in
       inherit home;
       homeMode = "700";
     };
+
+    # shortcut: a one-off move of the sysadmin's extensions and settings from when it ran as
+    # them, delete once the code user has them
+    systemd.services.openvscode-server.serviceConfig.ExecStartPre =
+      "+"
+      + pkgs.writeShellScript "openvscode-server-migrate" ''
+        set -eu
+        old=/home/${sysadmin.username}/.vscode-server
+        new=${home}/.vscode-server
+        [ -e "$new/.migrated" ] && exit 0
+        mkdir -p "$new/data"
+        rm -rf "$new/extensions" "$new/data/User" "$new/data/Machine"
+        cp -a "$old/extensions" "$new/extensions"
+        cp -a "$old/data/User" "$old/data/Machine" "$new/data/"
+        sed -i "s|$old|$new|g" "$new/extensions/extensions.json"
+        chown -R ${user}:users "$new"
+        touch "$new/.migrated"
+      '';
 
     services.openvscode-server = {
       enable = true;
