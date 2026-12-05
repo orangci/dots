@@ -4,7 +4,7 @@
   ...
 }:
 let
-  inherit (lib) mkIf singleton;
+  inherit (lib) mkIf;
   cfg = config.modules.services.media.audiobookshelf;
 in
 {
@@ -17,16 +17,9 @@ in
     modules.security.sandbox.audiobookshelf = {
       # node compiles at runtime
       MemoryDenyWriteExecute = false;
-      # private collections stay out of sight; the rest of /srv is read only
-      InaccessiblePaths = [
-        "-/srv/files/media/.cosine"
-        "-/srv/files/school"
-      ];
+      InaccessiblePaths = [ "/srv/files" ];
+      ReadWritePaths = [ "/srv/audiobookshelf" ];
     };
-    # so audiobookshelf can access copyparty directories
-    users.users.audiobookshelf.extraGroups = mkIf config.modules.services.files.copyparty.enable (
-      singleton "copyparty"
-    );
     services.audiobookshelf = {
       enable = true;
       inherit (cfg) port;
