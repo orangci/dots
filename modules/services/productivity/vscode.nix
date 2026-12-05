@@ -33,7 +33,6 @@ in
       isNormalUser = true;
       inherit home;
       homeMode = "700";
-      shell = pkgs.fish;
     };
 
     services.openvscode-server = {
