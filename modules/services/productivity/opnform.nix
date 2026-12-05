@@ -147,8 +147,8 @@ in
         extraOptions = [
           "--userns=auto"
           "--read-only"
-          # the entrypoint chowns /data, then drops to the redis user
-          "--cap-add=CHOWN,SETUID,SETGID"
+          # the entrypoint walks and chowns /data (0750 redis), then drops to the redis user
+          "--cap-add=CHOWN,DAC_READ_SEARCH,SETUID,SETGID"
         ];
       };
 
