@@ -152,7 +152,8 @@ in
         StateDirectory = "ci-docker";
         RuntimeDirectory = "ci-docker";
         RuntimeDirectoryMode = "0700";
-        ExecStart = "${pkgs.docker}/bin/dockerd-rootless";
+        # the systemd driver wants a user session, which ci-docker hasn't got
+        ExecStart = "${pkgs.docker}/bin/dockerd-rootless --exec-opt native.cgroupdriver=cgroupfs";
         Restart = "always";
         RestartSec = 2;
         LimitNOFILE = "infinity";
