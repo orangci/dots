@@ -10,7 +10,7 @@
 let
   inherit (lib) mkIf my;
   cfg = config.modules.services.productivity.forgejo;
-  runnerUnit = {
+  runnerUnit = name: {
     requires = [ "ci-docker.service" ];
     # what the runner itself talks to; container.docker_host is what jobs get
     environment.DOCKER_HOST = "unix:///run/ci-docker/docker.sock";
@@ -23,6 +23,8 @@ let
       User = "ci-docker";
       Group = "ci-docker";
       SupplementaryGroups = lib.mkForce [ ];
+      # their state predates them running as ci-docker, and systemd won't hand it over
+      ExecStartPre = "+${pkgs.coreutils}/bin/chown -R ci-docker:ci-docker %S/forgejo-runner/${name}";
     };
   };
 in
@@ -113,8 +115,8 @@ in
 
     # both runners drive ci-docker's rootless daemon, so a job that escapes its container lands
     # as ci-docker rather than root. they give up when forgejo's mid-restart, hence the order
-    systemd.services.forgejo-runner-forgejo = runnerUnit;
-    systemd.services.forgejo-runner-docker = runnerUnit;
+    systemd.services.forgejo-runner-forgejo = runnerUnit "forgejo";
+    systemd.services.forgejo-runner-docker = runnerUnit "docker";
 
     # the isolated slice keeps the daemon, and so every job, off the lan and the box
     users.users.ci-docker = {
@@ -131,11 +133,6 @@ in
       };
     };
     users.groups.ci-docker = { };
-    # the runners' state predates them running as ci-docker
-    systemd.tmpfiles.rules = map (name: "Z /var/lib/forgejo-runner/${name} - ci-docker ci-docker -") [
-      "forgejo"
-      "docker"
-    ];
     systemd.services.ci-docker = {
       description = "Rootless Docker for CI";
       wantedBy = [ "multi-user.target" ];
