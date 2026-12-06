@@ -34,9 +34,6 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      # pick up new account tokens on deploy. the hash covers all of secrets.yaml, so any secret
-      # change restarts it too
-      restartTriggers = [ config.sops.secrets.mudaremote-account-tokens.sopsFileHash ];
 
       serviceConfig = {
         Type = "simple";
