@@ -50,9 +50,9 @@ in
     modules.security.sops.secrets.reviewbot-env.path = "/var/secrets/reviewbot-env";
     modules.security.sops.secrets.reviewbot-private-key = {
       path = "/var/secrets/reviewbot-private-key.pem";
-      # the container's root as the host sees it, see the uidmap below; /run/secrets is ramfs,
-      # which can't be idmapped
-      uid = uidBase;
+      # the container's node user as the host sees it, see the uidmap below; /run/secrets is
+      # ramfs, which can't be idmapped
+      uid = uidBase + 1000;
     };
     # owned by the sysadmin so the database can be restored or inspected without root
     systemd.tmpfiles.rules = singleton "d /var/lib/reviewbot 0755 ${sysadmin.username} root -";
@@ -69,6 +69,9 @@ in
         "--uidmap=0:${toString uidBase}:65536"
         "--gidmap=0:${toString uidBase}:65536"
         "--read-only"
+        # node, which owns the database (the idmap shows the sysadmin's files as 1000). root here
+        # has no capabilities to write past that with
+        "--user=1000:1000"
       ];
       ports = singleton "127.0.0.1:${toString cfg.port}:3000";
       volumes = [
