@@ -131,6 +131,8 @@ in
       };
     };
     users.groups.ci-docker = { };
+    # the runner's state predates it running as ci-docker
+    systemd.tmpfiles.rules = lib.singleton "Z /var/lib/forgejo-runner/docker - ci-docker ci-docker -";
     systemd.services.ci-docker = {
       description = "Rootless Docker for CI";
       wantedBy = [ "multi-user.target" ];
