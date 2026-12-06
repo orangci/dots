@@ -10,8 +10,21 @@
 let
   inherit (lib) mkIf my;
   cfg = config.modules.services.productivity.forgejo;
-  # the runner's actions cache
-  cachePort = cfg.port + 35;
+  runnerUnit = {
+    requires = [ "ci-docker.service" ];
+    # what the runner itself talks to; container.docker_host is what jobs get
+    environment.DOCKER_HOST = "unix:///run/ci-docker/docker.sock";
+    after = [
+      "forgejo.service"
+      "ci-docker.service"
+    ];
+    serviceConfig = {
+      DynamicUser = lib.mkForce false;
+      User = "ci-docker";
+      Group = "ci-docker";
+      SupplementaryGroups = lib.mkForce [ ];
+    };
+  };
 in
 {
   options.modules.services.productivity.forgejo =
@@ -98,25 +111,12 @@ in
     systemd.services.forgejo.serviceConfig.ExecStartPost =
       lib.singleton "${lib.getExe config.services.forgejo.package} forgejo-cli actions register --name docker --scope c --secret-file ${config.sops.secrets.forgejo-runner-docker-secret.path}";
 
-    # the runners give up when forgejo's mid-restart
-    systemd.services.forgejo-runner-forgejo.after = [ "forgejo.service" ];
-    systemd.services.forgejo-runner-docker = {
-      requires = [ "ci-docker.service" ];
-      after = [
-        "forgejo.service"
-        "ci-docker.service"
-      ];
-      # the rootless daemon's socket is ci-docker's alone, and the host's docker group no business
-      serviceConfig = {
-        DynamicUser = lib.mkForce false;
-        User = "ci-docker";
-        Group = "ci-docker";
-        SupplementaryGroups = lib.mkForce [ ];
-      };
-    };
+    # both runners drive ci-docker's rootless daemon, so a job that escapes its container lands
+    # as ci-docker rather than root. they give up when forgejo's mid-restart, hence the order
+    systemd.services.forgejo-runner-forgejo = runnerUnit;
+    systemd.services.forgejo-runner-docker = runnerUnit;
 
-    # a rootless docker for the docker runner: its jobs hold the socket, so escaping one lands
-    # as ci-docker rather than root, and the isolated slice keeps it off the lan and the box
+    # the isolated slice keeps the daemon, and so every job, off the lan and the box
     users.users.ci-docker = {
       isSystemUser = true;
       group = "ci-docker";
@@ -131,8 +131,11 @@ in
       };
     };
     users.groups.ci-docker = { };
-    # the runner's state predates it running as ci-docker
-    systemd.tmpfiles.rules = lib.singleton "Z /var/lib/forgejo-runner/docker - ci-docker ci-docker -";
+    # the runners' state predates them running as ci-docker
+    systemd.tmpfiles.rules = map (name: "Z /var/lib/forgejo-runner/${name} - ci-docker ci-docker -") [
+      "forgejo"
+      "docker"
+    ];
     systemd.services.ci-docker = {
       description = "Rootless Docker for CI";
       wantedBy = [ "multi-user.target" ];
@@ -164,31 +167,9 @@ in
     };
     modules.security.isolate = [
       "ci-docker"
+      "forgejo-runner-forgejo"
       "forgejo-runner-docker"
     ];
-
-    virtualisation.docker.enable = true;
-    networking.firewall = {
-      interfaces = lib.genAttrs [ "docker0" "br-+" ] (_: {
-        allowedTCPPorts = lib.singleton cachePort;
-      });
-      # jobs get the internet and tailscale's dns, not the lan, the tailnet or other containers.
-      # docker jumps to DOCKER-USER ahead of its own accepts, and leaves what's in it alone
-      extraCommands = ''
-        iptables -N DOCKER-USER 2>/dev/null || true
-        iptables -D DOCKER-USER -j nixos-docker 2>/dev/null || true
-        iptables -F nixos-docker 2>/dev/null || iptables -N nixos-docker
-        iptables -A nixos-docker -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-        iptables -A nixos-docker -m physdev --physdev-is-bridged -j RETURN
-        iptables -A nixos-docker -d 100.100.100.100 -p udp --dport 53 -j RETURN
-        iptables -A nixos-docker -d 100.100.100.100 -p tcp --dport 53 -j RETURN
-        iptables -A nixos-docker -d 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,169.254.0.0/16 -j REJECT
-        iptables -I DOCKER-USER -j nixos-docker
-      '';
-      extraStopCommands = ''
-        iptables -D DOCKER-USER -j nixos-docker 2>/dev/null || true
-      '';
-    };
 
     services.forgejo-runner =
       let
@@ -198,6 +179,10 @@ in
         package = pkgs.forgejo-runner;
         instances.forgejo = {
           enable = true;
+          runtimes = {
+            docker = true;
+            podman = false;
+          };
           secrets.server.connections.default.token_url =
             config.modules.security.sops.secrets.forgejo-runner-registration-token.path;
           settings = {
@@ -205,11 +190,10 @@ in
               url = server;
               inherit (cfg.runner) uuid;
             };
-            # no docker socket in the jobs: with one, any job, or any action it pulls in, is root
-            # here. each job still gets a docker network of its own
+            # no docker socket in the jobs, so they can't touch each other or start containers
             container.docker_host = "-";
-            # a fixed port, so the firewall can let the job networks reach the cache and nothing else
-            cache.port = cachePort;
+            # the cache would listen on the host, which isolated jobs can't reach
+            cache.enabled = false;
             runner = {
               capacity = 5;
               labels = [
@@ -224,6 +208,10 @@ in
         # for workflows that build images: `runs-on: docker` gets ci-docker's socket
         instances.docker = {
           enable = true;
+          runtimes = {
+            docker = true;
+            podman = false;
+          };
           secrets.server.connections.default.token_url =
             config.modules.security.sops.secrets.forgejo-runner-docker-secret.path;
           settings = {
