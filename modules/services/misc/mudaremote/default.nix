@@ -49,7 +49,11 @@ in
         RestartSec = 10;
         DynamicUser = true;
         StateDirectory = "mudaremote";
-        Environment = "HOME=%S/mudaremote";
+        Environment = [
+          "HOME=%S/mudaremote"
+          # python buffers a pipe, so the journal got its output minutes late
+          "PYTHONUNBUFFERED=1"
+        ];
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectSystem = "strict";
