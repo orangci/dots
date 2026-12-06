@@ -64,28 +64,37 @@ in
     # https://git.satr14.my.id/satr14/nix-flake/src/commit/8745a66a2a00828c358a3899f9247751dd8a0c4b/modules/system/homelab/tunnels.nix
     # it is licensed under the MIT license by satr14
     # https://git.satr14.my.id/satr14/nix-flake/src/commit/8745a66a2a00828c358a3899f9247751dd8a0c4b/LICENSE
-    systemd.services.cloudflared-dns-route = {
-      description = "Sync Cloudflare Tunnel DNS routes";
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-      wantedBy = [ "multi-user.target" ];
-      # re-sync when secrets change, a new cert.pem among them; it's idempotent
-      restartTriggers = [ config.sops.secrets."cloudflared/cert.pem".sopsFileHash ];
+    systemd.services.cloudflared-dns-route =
+      let
+        # cert.pem is for the primary zone, and cloudflared tacks it onto any other hostname
+        # (orang.ci.orangc.net and the like) rather than refusing
+        primary = flakeSettings.domains.primary;
+        primaryHostnames = lib.filter (host: host == primary || lib.hasSuffix ".${primary}" host) (
+          builtins.attrNames config.services.cloudflared.tunnels.homelab.ingress
+        );
+      in
+      {
+        description = "Sync Cloudflare Tunnel DNS routes";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        wantedBy = [ "multi-user.target" ];
+        # re-sync when secrets change, a new cert.pem among them; it's idempotent
+        restartTriggers = [ config.sops.secrets."cloudflared/cert.pem".sopsFileHash ];
 
-      serviceConfig = {
-        RemainAfterExit = true;
-        Type = "oneshot";
-        User = "root";
+        serviceConfig = {
+          RemainAfterExit = true;
+          Type = "oneshot";
+          User = "root";
+        };
+
+        script = lib.concatMapStringsSep "\n" (domain: ''
+          echo "Ensuring DNS route for ${domain}..."
+          ${pkgs.cloudflared}/bin/cloudflared tunnel --origincert ${
+            config.modules.security.sops.secrets."cloudflared/cert.pem".path
+          } route dns --overwrite-dns $(${pkgs.jq}/bin/jq -r .TunnelID ${
+            config.modules.security.sops.secrets."cloudflared/credentials.json".path
+          }) ${domain} || true
+        '') primaryHostnames;
       };
-
-      script = lib.concatMapStringsSep "\n" (domain: ''
-        echo "Ensuring DNS route for ${domain}..."
-        ${pkgs.cloudflared}/bin/cloudflared tunnel --origincert ${
-          config.modules.security.sops.secrets."cloudflared/cert.pem".path
-        } route dns --overwrite-dns $(${pkgs.jq}/bin/jq -r .TunnelID ${
-          config.modules.security.sops.secrets."cloudflared/credentials.json".path
-        }) ${domain} || true
-      '') (builtins.attrNames config.services.cloudflared.tunnels.homelab.ingress);
-    };
   };
 }
