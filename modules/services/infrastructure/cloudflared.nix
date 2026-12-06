@@ -69,6 +69,8 @@ in
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
+      # re-sync when secrets change, a new cert.pem among them; it's idempotent
+      restartTriggers = [ config.sops.secrets."cloudflared/cert.pem".sopsFileHash ];
 
       serviceConfig = {
         RemainAfterExit = true;
