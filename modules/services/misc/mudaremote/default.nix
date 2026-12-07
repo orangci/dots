@@ -40,7 +40,7 @@ in
         WorkingDirectory = mudaremote;
         ExecStart = pkgs.writeShellScript "mudaremote-run" ''
           set -eu
-          exec ${mudaremote.python}/bin/python ${mudaremote}/mudae_preset_editor.py --preset "Main" "Brick1" "Brick2" "CCP" "Makeine" "Mud" "drugs"
+          exec ${mudaremote.python}/bin/python ${mudaremote}/mudae_preset_editor.py --preset "Main" "Brick1" "Brick2" "CCP" "Mud" "drugs"
         '';
         EnvironmentFile = config.modules.security.sops.secrets.mudaremote-account-tokens.path;
         # every account lives in this one process, and the default 1024 runs out
