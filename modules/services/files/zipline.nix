@@ -23,5 +23,10 @@ in
       environmentFiles = lib.singleton config.modules.security.sops.secrets.zipline-core-secret.path;
       settings.CORE_PORT = cfg.port;
     };
+    # postgres sometimes can't resolve the dynamic user on a fresh boot, and peer auth then fails
+    systemd.services.zipline.serviceConfig = {
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
   };
 }
