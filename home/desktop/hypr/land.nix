@@ -58,9 +58,6 @@ in
           [
             "dbus-update-activation-environment --systemd --all"
             "systemctl --user import-environment QT_QPA_PLATFORMTHEME WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
-            "${
-              getExe inputs.pyminaret.packages.${pkgs.stdenv.hostPlatform.system}.default
-            } --city Riyadh --country SA"
           ]
           ++ optional config.hmModules.desktop.waybar.enable "waybar"
           ++ optional (!perucia) "lxqt-policykit-agent"

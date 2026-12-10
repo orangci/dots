@@ -1201,26 +1201,6 @@
         "type": "github"
       }
     },
-    "pyminaret": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794155101,
-        "narHash": "sha256-dfm/e2+5gk+HnCvVdAMjXLB22wUC/elBXd9HrJkvosU=",
-        "ref": "refs/heads/main",
-        "rev": "93a73d68c82e0e6ada3a6fc95a65f1bf125b3d17",
-        "revCount": 27,
-        "type": "git",
-        "url": "https://git.orangc.net/c/pyminaret"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.orangc.net/c/pyminaret"
-      }
-    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -1402,7 +1382,6 @@
         "nvf": "nvf",
         "patchu": "patchu",
         "perucia": "perucia",
-        "pyminaret": "pyminaret",
         "quickshell": "quickshell",
         "rose-pine-forgejo": "rose-pine-forgejo",
         "rust-overlay": "rust-overlay_2",
