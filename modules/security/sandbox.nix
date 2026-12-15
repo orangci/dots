@@ -91,6 +91,8 @@ in
         };
       })
     ];
+    # loaded ahead of the firewall (see core/networking)
+    boot.kernelModules = lib.mkIf (cfg.isolate != [ ]) [ "xt_cgroup" ];
     systemd.slices.isolated = lib.mkIf (cfg.isolate != [ ]) {
       description = "Services kept off the host's other services";
     };

@@ -30,6 +30,11 @@ in
   # the uid range --userns=auto hands out, one slice per container, so a container's root
   # isn't the host's root
   config = lib.mkIf (containers != { }) {
+    # what the rules below need, loaded ahead of the firewall (see core/networking)
+    boot.kernelModules = [
+      "br_netfilter"
+      "xt_physdev"
+    ];
     users.users.containers = {
       isSystemUser = true;
       group = "containers";

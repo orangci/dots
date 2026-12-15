@@ -48,6 +48,29 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # loaded before the firewall starts, so iptables never asks for one mid-boot: on 7.3 that
+    # deadlocked against udev and hung boot with the network down
+    boot.kernelModules = [
+      "nf_tables"
+      "nft_compat"
+      "nft_chain_nat"
+      "nf_nat"
+      "nf_conntrack"
+      "nf_reject_ipv4"
+      "nf_reject_ipv6"
+      "xt_conntrack"
+      "xt_tcpudp"
+      "xt_pkttype"
+      "xt_addrtype"
+      "xt_comment"
+      "xt_nat"
+      "xt_MASQUERADE"
+      "xt_LOG"
+      "ipt_REJECT"
+      "ip6t_REJECT"
+      "ipt_rpfilter"
+      "ip6t_rpfilter"
+    ];
     networking = {
       networkmanager.enable = true;
       hostName = host;
