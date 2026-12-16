@@ -71,6 +71,10 @@ in
       "ipt_rpfilter"
       "ip6t_rpfilter"
     ];
+    # resolvconf restarts nscd whenever resolv.conf changes, which can happen a handful of times a
+    # second while the network comes up. once the start limit trips nscd stays dead, and with it
+    # every lookup of a dynamic user, so postgres refuses zipline and miniflux
+    systemd.services.nscd.startLimitIntervalSec = 0;
     networking = {
       networkmanager.enable = true;
       hostName = host;
