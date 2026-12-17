@@ -407,7 +407,7 @@
         "claim_rounds_thresholds": [],
         "token": ""
     },
-    "Brick1": {
+    "Brick": {
         "prefix": "\/",
         "mudae_prefix": "$",
         "channel_id": 1533580597228732507,
