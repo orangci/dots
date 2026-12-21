@@ -49,13 +49,13 @@ in
     # reach pocket-id and friends the long way round
     security.isolate = [
       "audiobookshelf"
+      "auceptin"
       "copyparty"
       "digitan"
       "immich-machine-learning"
       "kavita"
       "libretranslate"
       "miniflux"
-      "mudaremote-main"
       "ntfy-sh"
       "pocket-id"
       "searx"
@@ -87,6 +87,7 @@ in
         "/var/lib/private/wakapi"
         "/var/lib/private/wastebin"
         "/var/lib/private/mudaremote"
+        "/var/lib/private/auceptin"
         "/var/lib/private/digitan"
         "/var/backup/vaultwarden"
         "/var/backups/takina"
@@ -131,7 +132,9 @@ in
           enable = true;
           webhook.expose = true;
         };
-        mudaremote.enable = true;
+        # replaced by auceptin, which hosts mudaremote itself
+        mudaremote.enable = false;
+        auceptin = enableServerModule 8839 { glance = false; };
         patchu = enableServerModule 8838 {
           # caddy and cloudflared are wired by the module itself
           cf = false;

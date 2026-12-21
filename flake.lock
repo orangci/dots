@@ -53,6 +53,27 @@
         "type": "github"
       }
     },
+    "auceptin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797876771,
+        "narHash": "sha256-yCWnG12OHY2FKeEdXURcmG9W2amjXXvuItG3M+YzSb4=",
+        "ref": "master",
+        "rev": "bd54643ff6edf5f9f3d80524f2992058b6981844",
+        "revCount": 46,
+        "type": "git",
+        "url": "https://git.orangc.net/c/auceptin"
+      },
+      "original": {
+        "ref": "master",
+        "type": "git",
+        "url": "https://git.orangc.net/c/auceptin"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -1363,6 +1384,7 @@
     "root": {
       "inputs": {
         "aagl": "aagl",
+        "auceptin": "auceptin",
         "copyparty": "copyparty",
         "digitan": "digitan",
         "dns-nix": "dns-nix",

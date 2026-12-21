@@ -103,6 +103,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    auceptin = {
+      url = "git+https://git.orangc.net/c/auceptin?ref=master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # no nixpkgs.follows, for the same reason as webpagc below
     patchu.url = "git+https://git.orangc.net/c/patchu?ref=master";
 
