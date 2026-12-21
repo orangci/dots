@@ -12,7 +12,7 @@ in
 
   options.modules.services.misc.auceptin = lib.my.mkServerModule {
     name = "Auceptin";
-    port = 8839;
+    port = 8840;
   };
 
   config = lib.mkIf cfg.enable {

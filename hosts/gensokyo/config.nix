@@ -134,7 +134,7 @@ in
         };
         # replaced by auceptin, which hosts mudaremote itself
         mudaremote.enable = false;
-        auceptin = enableServerModule 8839 { glance = false; };
+        auceptin = enableServerModule 8840 { glance = false; };
         patchu = enableServerModule 8838 {
           # caddy and cloudflared are wired by the module itself
           cf = false;
