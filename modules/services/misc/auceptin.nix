@@ -25,7 +25,11 @@ in
     # AUCEPTIN_{SECRET_KEY,TOKEN_KEY,OIDC_ISSUER,OIDC_CLIENT_ID,OIDC_CLIENT_SECRET,NTFY_URL,NTFY_TOKEN}.
     # the token key must stay the one the db's tokens were encrypted with
     modules.security.sops.secrets.auceptin-env.path = "/var/secrets/auceptin-env";
-    modules.security.sandbox.auceptin = { };
+    modules.security.sandbox = {
+      auceptin = { };
+      # runs the alts, apart from the website so that updating one leaves the other be
+      auceptin-engine = { };
+    };
 
     services.auceptin = {
       enable = true;
