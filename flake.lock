@@ -60,11 +60,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797906713,
-        "narHash": "sha256-4rHe/Or2E1sKuKPRCV4u5DXl+ArGtKDptrDz0By2ChU=",
+        "lastModified": 1797923990,
+        "narHash": "sha256-TFjduqVnqyfzX1o96mn1Mc4UpbT2/+b8LPANYTsN518=",
         "ref": "master",
-        "rev": "49d47b6b358949f94825ee6969cedf97a23ebfa0",
-        "revCount": 50,
+        "rev": "b4caedb6b63f4f6c9db13e65731e496386dcdd6d",
+        "revCount": 51,
         "type": "git",
         "url": "https://git.orangc.net/c/auceptin"
       },
