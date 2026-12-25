@@ -73,6 +73,7 @@ in
         "/var/lib/forgejo"
         "/var/lib/vaultwarden"
         "/var/lib/matrix-synapse"
+        "/var/lib/mautrix-discord"
         "/var/lib/davis"
         "/var/lib/patchu"
         "/var/lib/pocket-id"
@@ -124,6 +125,7 @@ in
         matrix-synapse = (enableServerModule 8824 { }) // {
           serverName = flakeSettings.domains.primary;
         };
+        mautrix-discord.enable = true;
         miniflux = enableServerModule 8827 { };
         vaultwarden = enableServerModule 8818 { };
         #horsering = enableServerModule 8834 { };
