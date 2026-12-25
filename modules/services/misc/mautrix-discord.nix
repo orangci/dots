@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  sysadmin,
   ...
 }:
 let
@@ -112,7 +111,7 @@ in
             # other homeservers in bridged rooms are relayed through webhooks
             "*" = "relay";
             ${synapse.serverName} = "user";
-            "@${sysadmin.username}:${synapse.serverName}" = "admin";
+            "@c:${synapse.serverName}" = "admin";
           };
         };
       };
