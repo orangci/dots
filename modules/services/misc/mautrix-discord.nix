@@ -85,6 +85,12 @@ in
               hash = "sha256-Lh0nqTLLidQanael88vyI7qUTSzkiYvBOgecl7dwuwY=";
             };
             vendorHash = "sha256-X8+1BEKwIKd24MFOlWSdh4ce6MF0CY1AA7LMkWdYzu0=";
+            # dms aren't wanted on matrix, and upstream has no switch for them: without this every
+            # new dm opens a room
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace user.go --replace-fail \
+                "return database.GuildBridgeEverything" "return database.GuildBridgeNothing"
+            '';
           });
       environmentFile = templates.mautrix-discord-env.path;
       settings = {
@@ -99,6 +105,7 @@ in
         };
         bridge = {
           login_shared_secret_map.${synapse.serverName} = "as_token:$DOUBLEPUPPET_AS_TOKEN";
+          startup_private_channel_create_limit = 0;
           # joins encrypted rooms, but doesn't encrypt the ones it creates
           encryption.allow = true;
           # catch up on what was said while the bridge was down
