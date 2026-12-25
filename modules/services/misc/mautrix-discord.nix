@@ -85,11 +85,11 @@ in
               hash = "sha256-Lh0nqTLLidQanael88vyI7qUTSzkiYvBOgecl7dwuwY=";
             };
             vendorHash = "sha256-X8+1BEKwIKd24MFOlWSdh4ce6MF0CY1AA7LMkWdYzu0=";
-            # dms aren't wanted on matrix, and upstream has no switch for them: without this every
+            # only dms given a portal by hand reach matrix. upstream has no switch for it: without this every
             # new dm opens a room
             postPatch = (old.postPatch or "") + ''
               substituteInPlace user.go --replace-fail \
-                "return database.GuildBridgeEverything" "return database.GuildBridgeNothing"
+                "return database.GuildBridgeEverything" "return database.GuildBridgeIfPortalExists"
             '';
           });
       environmentFile = templates.mautrix-discord-env.path;
