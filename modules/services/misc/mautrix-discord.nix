@@ -67,11 +67,14 @@ in
 
     services.mautrix-discord = {
       enable = true;
-      # libolm is marked insecure, and this version's mautrix-go predates goolm, so the bridge is
-      # built without crypto. bridge.encryption must stay off
-      package = pkgs.mautrix-discord.overrideAttrs {
-        buildInputs = [ ];
-        tags = [ "nocrypto" ];
+      # libolm is deprecated with known side-channel issues, but nothing else can do end-to-bridge
+      # encryption yet, and the rooms it bridges are encrypted. the waiver covers only this copy
+      package = pkgs.mautrix-discord.override {
+        olm = pkgs.olm.overrideAttrs (old: {
+          meta = old.meta // {
+            knownVulnerabilities = [ ];
+          };
+        });
       };
       environmentFile = templates.mautrix-discord-env.path;
       settings = {
@@ -86,6 +89,8 @@ in
         };
         bridge = {
           login_shared_secret_map.${synapse.serverName} = "as_token:$DOUBLEPUPPET_AS_TOKEN";
+          # joins encrypted rooms, but doesn't encrypt the ones it creates
+          encryption.allow = true;
           # catch up on what was said while the bridge was down
           backfill.forward_limits.missed = {
             dm = 50;
