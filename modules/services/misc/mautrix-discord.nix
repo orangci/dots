@@ -69,13 +69,24 @@ in
       enable = true;
       # libolm is deprecated with known side-channel issues, but nothing else can do end-to-bridge
       # encryption yet, and the rooms it bridges are encrypted. the waiver covers only this copy
-      package = pkgs.mautrix-discord.override {
-        olm = pkgs.olm.overrideAttrs (old: {
-          meta = old.meta // {
-            knownVulnerabilities = [ ];
-          };
-        });
-      };
+      package =
+        (pkgs.mautrix-discord.override {
+          olm = pkgs.olm.overrideAttrs (old: {
+            meta = old.meta // {
+              knownVulnerabilities = [ ];
+            };
+          });
+        }).overrideAttrs
+          (old: {
+            # shortcut: pinned ahead of nixpkgs for its newer discordgo, which discord accepts
+            # logins from again; drop once nixpkgs has 0.7.8
+            version = "0.7.8";
+            src = old.src.override {
+              rev = "v0.7.8";
+              hash = "sha256-Lh0nqTLLidQanael88vyI7qUTSzkiYvBOgecl7dwuwY=";
+            };
+            vendorHash = "sha256-X8+1BEKwIKd24MFOlWSdh4ce6MF0CY1AA7LMkWdYzu0=";
+          });
       environmentFile = templates.mautrix-discord-env.path;
       settings = {
         homeserver = {
