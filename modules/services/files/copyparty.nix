@@ -44,26 +44,8 @@ in
       ];
     };
     nixpkgs.overlays = singleton inputs.copyparty.overlays.default;
+    environment.etc.copyparty-rosepine.source = theme;
 
-    # copyparty can't serve loose files without a volume, so caddy hands out the theme. at
-    # mkDefault it merges with the generated reverse_proxy instead of replacing it
-    services.caddy.virtualHosts =
-      lib.genAttrs
-        (
-          map (d: "${cfg.subdomain}.${d}") [
-            flakeSettings.domains.primary
-            flakeSettings.domains.secondary
-          ]
-          ++ lib.optional cfg.internalTailscaleDomain.enable "https://${cfg.subdomain}.${flakeSettings.domains.tailnet}"
-        )
-        (_: {
-          extraConfig = lib.mkDefault ''
-            handle_path /.rosepine/* {
-              root * ${theme}
-              file_server
-            }
-          '';
-        });
     users.users.${sysadmin.username}.extraGroups = singleton "copyparty";
     modules.security.sops.secrets.copyparty-password = {
       path = "/var/secrets/copyparty-password";
@@ -142,6 +124,12 @@ in
         };
         "/media/walls-catppuccin-mocha" = commonPerms // {
           path = "/srv/files/media/walls-catppuccin-mocha";
+        };
+        # the theme html-head loads. a volume rather than caddy, since the tunnel skips caddy
+        "/.rosepine" = {
+          # volume paths become attribute names upstream, which can't hold a store path
+          path = "/etc/copyparty-rosepine";
+          access.r = "*";
         };
       };
     };
