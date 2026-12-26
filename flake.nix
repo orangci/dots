@@ -74,6 +74,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # rosé pine for copyparty, pinned to a tag
+    copyparty-rosepine = {
+      url = "git+https://git.orangc.net/c/copyparty-theme?ref=refs/tags/v0.2.0";
+      inputs.copyparty.follows = "copyparty";
+    };
+
     # so nix-index, nix-locate, and comma can work
     nix-index-database = {
       url = "github:nix-community/nix-index-database";

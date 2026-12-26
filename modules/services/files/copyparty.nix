@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   inputs,
   flakeSettings,
   sysadmin,
@@ -12,6 +13,7 @@ let
     singleton
     ;
   cfg = config.modules.services.files.copyparty;
+  theme = inputs.copyparty-rosepine.packages.${pkgs.stdenv.hostPlatform.system}.default;
   commonPerms = {
     access = {
       r = "*";
@@ -42,6 +44,26 @@ in
       ];
     };
     nixpkgs.overlays = singleton inputs.copyparty.overlays.default;
+
+    # copyparty can't serve loose files without a volume, so caddy hands out the theme. at
+    # mkDefault it merges with the generated reverse_proxy instead of replacing it
+    services.caddy.virtualHosts =
+      lib.genAttrs
+        (
+          map (d: "${cfg.subdomain}.${d}") [
+            flakeSettings.domains.primary
+            flakeSettings.domains.secondary
+          ]
+          ++ lib.optional cfg.internalTailscaleDomain.enable "https://${cfg.subdomain}.${flakeSettings.domains.tailnet}"
+        )
+        (_: {
+          extraConfig = lib.mkDefault ''
+            handle_path /.rosepine/* {
+              root * ${theme}
+              file_server
+            }
+          '';
+        });
     users.users.${sysadmin.username}.extraGroups = singleton "copyparty";
     modules.security.sops.secrets.copyparty-password = {
       path = "/var/secrets/copyparty-password";
@@ -65,9 +87,13 @@ in
         localtime = true;
 
         # change the boring loading spinner to something other than a tree emoji
-        spinner = ",padding:0;border-radius:9em;border:.2em solid #444;border-top:.2em solid #fc0";
+        spinner = ",padding:0;border-radius:9em;border:.2em solid #26233a;border-top:.2em solid #ebbcba";
 
-        theme = 2; # pm-monokai
+        # rosé pine builds on pm-monokai, and its script pins every page to it
+        theme = 2;
+        # html-head rather than css-browser, so the md, splash and share pages wear it too. the
+        # nonce is copyparty's csp
+        html-head = ''<link rel="stylesheet" href="/.rosepine/rosepine.css"><script nonce="{{ js_nonce }}" src="/.rosepine/rosepine.js"></script>'';
 
         # to make the dirs accessible to members of copyparty group
         chmod-d = "775";
