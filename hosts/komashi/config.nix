@@ -52,6 +52,21 @@
   system.stateVersion = "26.05";
   # networking.nameservers = lib.mkForce [ "192.168.8.191" ];
   hardware.logitech.wireless.enable = true;
+  # temporary-bypass: solaar's hid-parser caps flit_core below 4, which nixpkgs has outgrown; drop
+  # once nixpkgs' hid-parser builds without it
+  nixpkgs.overlays = lib.singleton (
+    _: prev: {
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_: pyprev: {
+          hid-parser = pyprev.hid-parser.overridePythonAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace pyproject.toml --replace-fail "'flit_core >=3.2,<4'" "'flit_core >=3.2'"
+            '';
+          });
+        })
+      ];
+    }
+  );
   programs.kdeconnect.enable = true;
   programs.gpu-screen-recorder.enable = true;
 
