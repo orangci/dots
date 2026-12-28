@@ -65,8 +65,7 @@
       claude.enable = true;
       pim.enable = true;
       browsers.firefox.enable = true;
-      # off until nixpkgs fixes its wrapper (makeCWrapper chokes on gappsWrapperArgs)
-      better-control.enable = false;
+      better-control.enable = true;
       thunderbird.enable = true;
       typst.enable = true;
       office.enable = true;
