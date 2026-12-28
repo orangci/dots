@@ -66,6 +66,9 @@ in
         rofi.enable = false;
         hyprland.enable = false;
         kde.enable = false;
+        # temporary-bypass: unused, and it still sets the pre-rename river options, which warns on
+        # every eval; drop once stylix sets wayland.windowManager.river-classic
+        river.enable = false;
         firefox.colorTheme.enable = true;
         # firefox.enable = false;
         firefox.profileNames = [ config.home.username ];
