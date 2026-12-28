@@ -66,8 +66,9 @@ in
 
     services.mautrix-discord = {
       enable = true;
-      # libolm is deprecated with known side-channel issues, but nothing else can do end-to-bridge
-      # encryption yet, and the rooms it bridges are encrypted. the waiver covers only this copy
+      # temporary-bypass: libolm is deprecated with known side-channel issues, but this bridge can't
+      # do end-to-bridge encryption without it, and the rooms it bridges are encrypted. the waiver
+      # covers only this copy; drop once mautrix-discord builds with goolm
       package =
         (pkgs.mautrix-discord.override {
           olm = pkgs.olm.overrideAttrs (old: {
@@ -77,8 +78,8 @@ in
           });
         }).overrideAttrs
           (old: {
-            # shortcut: pinned ahead of nixpkgs for its newer discordgo, which discord accepts
-            # logins from again; drop once nixpkgs has 0.7.8
+            # temporary-bypass: pinned ahead of nixpkgs for its newer discordgo, which discord
+            # accepts logins from again; drop once nixpkgs has mautrix-discord >= 0.7.8
             version = "0.7.8";
             src = old.src.override {
               rev = "v0.7.8";
