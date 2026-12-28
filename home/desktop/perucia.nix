@@ -14,6 +14,13 @@ in
   options.hmModules.desktop.perucia.enable = mkEnableOption "perucia, the desktop shell";
 
   config = mkIf cfg.enable {
+    # temporary-bypass: pywalfox-native's pname isn't its project's name, which nixpkgs' new
+    # metadata check refuses; drop once nixpkgs' pywalfox-native builds
+    nixpkgs.overlays = singleton (
+      _: prev: {
+        pywalfox-native = prev.pywalfox-native.overridePythonAttrs { dontCheckPythonMetadata = true; };
+      }
+    );
     programs.perucia = {
       enable = true;
       apps = {
