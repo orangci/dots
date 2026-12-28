@@ -54,7 +54,8 @@ in
       "digitan"
       "immich-machine-learning"
       "kavita"
-      "libretranslate"
+      # temporary-bypass: libretranslate is off, see below; add it back along with the service
+      # "libretranslate"
       "miniflux"
       "ntfy-sh"
       "pocket-id"
@@ -174,7 +175,11 @@ in
 
       tools = {
         it-tools = enableServerModule 8808 { };
-        libretranslate = enableServerModule 8832 { };
+        # temporary-bypass: mupdf's python bindings fail to build since the 27.05 bump, and
+        # argos-translate-files needs them through pymupdf; drop once nixpkgs' mupdf builds
+        libretranslate = (enableServerModule 8832 { }) // {
+          enable = false;
+        };
         searxng = enableServerModule 8815 { };
       };
 
