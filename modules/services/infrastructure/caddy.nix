@@ -76,7 +76,7 @@ in
           "github.com/caddy-dns/cloudflare@v0.2.4"
           "github.com/tailscale/caddy-tailscale@v0.0.0-20260826180304-de41b249af4f"
         ];
-        hash = "sha256-Wi8ZqTvfF7wHlQIAtbf8idQablS5TDEvtpjOc+s8LMw=";
+        hash = "sha256-tAFgRAmCuc9kUPv1VOzHgyI+/Wuj4R6aB34d+eYIH24=";
       };
       environmentFile = config.modules.security.sops.secrets.caddy-env.path;
       # on 127.0.0.1:2019 any local process could rewrite caddy, e.g. to serve its own env file
