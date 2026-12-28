@@ -35,10 +35,6 @@ in
 
         # sends the verification mail without withholding anything until it's clicked
         EMAIL_VERIFICATION = "optional";
-        # temporary-bypass: v3 moved these into each user's preferences and copies them over on its
-        # first start; drop once pocket-id has started on v3
-        EMAIL_LOGIN_NOTIFICATION_ENABLED = true;
-        EMAIL_API_KEY_EXPIRATION_ENABLED = true;
       };
     };
   };
