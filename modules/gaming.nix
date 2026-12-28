@@ -34,6 +34,9 @@ in
   };
 
   config = {
+    # temporary-bypass: its master still says 26.11 while nixpkgs unstable is on 27.05; drop once
+    # aagl's release branch matches nixpkgs' lib.trivial.release
+    aagl.enableNixpkgsReleaseBranchCheck = false;
     nix.settings = mkIf cfg.hoyoverse.enable inputs.aagl.nixConfig;
     programs = {
       anime-game-launcher.enable = cfg.hoyoverse.genshin.enable;
