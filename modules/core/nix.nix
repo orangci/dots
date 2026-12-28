@@ -1,11 +1,6 @@
 { pkgs, ... }:
 {
   nixpkgs.config.allowUnfree = true;
-  nixpkgs.overlays = [
-    (_: prev: {
-      openldap = prev.openldap.overrideAttrs { doCheck = !prev.stdenv.hostPlatform.isi686; };
-    })
-  ];
 
   programs.nix-ld.enable = true;
   environment.systemPackages = [ pkgs.nix-output-monitor ];
