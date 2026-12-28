@@ -89,12 +89,15 @@ in
           };
         };
 
+        # stylix themes it where it's on, still through the legacy options, which any theme enabled
+        # here would switch off
         theme = {
           enable = true;
-          transparent = true;
-          # base16-colors = config.stylix.base16Scheme;
-          # name = lib.mkDefault "catppuccin";
-          # style = "mocha";
+          default = mkIf (!config.stylix.enable) "onedark";
+          themes.onedark = mkIf (!config.stylix.enable) {
+            enable = true;
+            setupOpts.transparent = true;
+          };
         };
 
         autopairs.nvim-autopairs.enable = true;
