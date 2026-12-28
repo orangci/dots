@@ -100,7 +100,9 @@
     };
 
     # documentation generator. peak rafware
-    ndg.url = "github:feel-co/ndg";
+    # temporary-bypass: 2.10.2's zstd-sys needs pkg-config, which its package lacks, and no cache has
+    # a fixed build; drop once github:feel-co/ndg's ndg builds on its own
+    ndg.url = "github:feel-co/ndg/3a350bcc44269b18e0dd078ea385e56d43fff4f2";
 
     # an extremely handsome and charming man is the maintainer of this cute little bot
     # hint: it's me, i'm the handsome man
