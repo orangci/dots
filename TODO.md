@@ -13,7 +13,7 @@
 - write extensive docs for the flake e.g. for restic
 - assertions
 - look into nixos containers and microvm.nix
-- use [nixos-core](https://github.com/feel-co/nixos-core)
+- use [nixos-core](https://github.com/manic-systems/nixos-core)
 - finish nvf config
 - make installer iso config, disko stuff
 - eliminate flakeSettings
