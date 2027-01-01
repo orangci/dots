@@ -194,8 +194,8 @@ in
         enable = true;
         feysac = {
           enable = true;
-          packCommit = "f3eb9c67c3684531b09b2b455d0a19d276494c0c";
-          packHash = "sha256-qIjEp5MIybqQB2HIEvr3OvkgqLX2l4IIUH+crwCUD7M=";
+          packCommit = "d2bf63babda6804dcc0ef4dc05c61d7e4e3c34e7";
+          packHash = "sha256-0k5+i7vI4dhsJgMoZTgN5qtpDwB3QDeflYPWI+Irzdo=";
           maxRAM = 8;
           # pregen cooks the 4-core cpu at 5; raise it again once chunky is done
           maxCPU = 4;
